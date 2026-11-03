@@ -8,6 +8,10 @@ import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Component;
 
 import java.text.DecimalFormat;
+import java.util.List;
+import java.util.Map;
+import java.util.concurrent.CompletableFuture;
+import java.util.concurrent.ConcurrentHashMap;
 
 /**
  * 한국투자증권 Open API로 현재가·등락 조회.
@@ -18,6 +22,25 @@ import java.text.DecimalFormat;
 public class StockDataComponent {
 
     private final KisApiClient kisApiClient;
+
+    /**
+     * 여러 종목의 현재가를 병렬로 조회한다.
+     * KIS API는 배치 조회를 지원하지 않으므로 CompletableFuture로 병렬 처리.
+     */
+    public Map<String, StockDTO> getStockChartsInBatch(List<String> stockCodes, Map<String, String> stockNames) {
+        Map<String, StockDTO> result = new ConcurrentHashMap<>();
+
+        List<CompletableFuture<Void>> futures = stockCodes.stream()
+                .map(code -> CompletableFuture.runAsync(() -> {
+                    String name = stockNames.getOrDefault(code, code);
+                    StockDTO dto = getStockChart(code, name);
+                    result.put(code, dto);
+                }))
+                .toList();
+
+        CompletableFuture.allOf(futures.toArray(new CompletableFuture[0])).join();
+        return result;
+    }
 
     public StockDTO getStockChart(String stockCode, String stockName) {
         try {

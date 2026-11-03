@@ -15,6 +15,7 @@ import java.time.LocalTime;
 import java.time.ZoneId;
 import java.time.ZonedDateTime;
 import java.util.List;
+import java.util.Map;
 import java.util.stream.Collectors;
 
 @Service
@@ -162,9 +163,20 @@ public class MyStockServiceImpl implements MyStockService {
     @Override
     @Transactional
     public List<MyStockDTO> findAllMyStockByCustomerId(String customerId) {
-        return myStockRepository.findAllByCustomerId(customerId).stream()
+        List<MyStock> stocks = myStockRepository.findAllByCustomerId(customerId);
+        if (stocks.isEmpty()) {
+            return List.of();
+        }
+
+        // 배치 병렬 조회로 N+1 제거
+        List<String> codes = stocks.stream().map(MyStock::getStockCode).toList();
+        Map<String, String> nameMap = stocks.stream()
+                .collect(Collectors.toMap(MyStock::getStockCode, MyStock::getStockName, (a, b) -> a));
+        Map<String, StockDTO> priceMap = stockDataComponent.getStockChartsInBatch(codes, nameMap);
+
+        return stocks.stream()
                 .map(stock -> {
-                    StockDTO sd = stockDataComponent.getStockChart(stock.getStockCode(), stock.getStockName());
+                    StockDTO sd = priceMap.get(stock.getStockCode());
                     long nowPrice = 0;
                     String resolvedName = stock.getStockName();
                     if (sd != null) {
@@ -175,7 +187,6 @@ public class MyStockServiceImpl implements MyStockService {
                         }
                         if (sd.getName() != null && !sd.getName().isBlank()) {
                             resolvedName = sd.getName();
-                            // 이름이 비어있었던 기존 행은 DB에 저장
                             if (stock.getStockName() == null || stock.getStockName().isBlank()) {
                                 stock.setStockName(resolvedName);
                                 myStockRepository.save(stock);
