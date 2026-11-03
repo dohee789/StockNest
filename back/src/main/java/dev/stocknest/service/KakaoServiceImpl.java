@@ -5,6 +5,7 @@ import com.google.gson.JsonObject;
 import com.google.gson.JsonParser;
 import dev.stocknest.exception.IdNotFoundException;
 import dev.stocknest.model.dto.KakaoDTO;
+import dev.stocknest.model.dto.TokenResponseDTO;
 import dev.stocknest.model.entity.Customer;
 import dev.stocknest.model.entity.Kakao;
 import dev.stocknest.repository.CustomerRepository;
@@ -22,6 +23,7 @@ public class KakaoServiceImpl implements KakaoService {
 
     private final KakaoRepository kakaoRepository;
     private final CustomerRepository customerRepository;
+    private final CustomerService customerService;
 
     @Override
     public String getAccessToken(String authorizeCode) {
@@ -96,7 +98,6 @@ public class KakaoServiceImpl implements KakaoService {
             String nickname = properties.get("nickname").getAsString();
             String email = kakaoAccount.get("email").getAsString();
 
-            // 최초 로그인 시 DB에 저장
             Kakao existingKakao = kakaoRepository.findByEmail(email);
             if (existingKakao == null) {
                 Customer customer = Customer.builder()
@@ -126,5 +127,14 @@ public class KakaoServiceImpl implements KakaoService {
         } catch (IOException e) {
             throw new RuntimeException("카카오 사용자 정보 조회 실패: " + e.getMessage(), e);
         }
+    }
+
+    @Override
+    public TokenResponseDTO loginWithKakao(String code) {
+        String accessToken = getAccessToken(code);
+        KakaoDTO userInfo = getUserInfo(accessToken);
+        Customer customer = customerRepository.findById(userInfo.getId())
+                .orElseThrow(() -> new RuntimeException("카카오 로그인 처리 실패"));
+        return customerService.generateTokenResponse(customer);
     }
 }

@@ -40,6 +40,11 @@ kis:
   app-secret: ${KIS_APP_SECRET:}
   base-url: https://openapi.koreainvestment.com:9443
 
+jwt:
+  secret: ${JWT_SECRET:default-dev-secret-key-change-in-production-must-be-at-least-256-bits-long}
+  access-token-expiration: 1800000
+  refresh-token-expiration: 604800000
+
 logging:
   level:
     dev.stocknest: INFO
