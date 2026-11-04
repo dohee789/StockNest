@@ -11,7 +11,10 @@ import java.time.LocalDateTime;
 @AllArgsConstructor
 @Builder
 @Entity
-@Table(name = "trade_history")
+@Table(name = "trade_history", indexes = {
+        @Index(name = "idx_trade_customer_time", columnList = "customer_id, trade_time DESC"),
+        @Index(name = "idx_trade_stock_code", columnList = "stock_code")
+})
 public class TradeHistory {
 
     @Id

@@ -11,7 +11,10 @@ import java.time.LocalDateTime;
 @AllArgsConstructor
 @Builder
 @Entity
-@Table(name = "notification")
+@Table(name = "notification", indexes = {
+        @Index(name = "idx_notification_customer_created", columnList = "customer_id, created_at DESC"),
+        @Index(name = "idx_notification_customer_read", columnList = "customer_id, is_read")
+})
 public class Notification {
 
     @Id

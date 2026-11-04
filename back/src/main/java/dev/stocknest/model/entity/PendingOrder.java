@@ -11,7 +11,10 @@ import java.time.LocalDateTime;
 @AllArgsConstructor
 @Builder
 @Entity
-@Table(name = "pending_order")
+@Table(name = "pending_order", indexes = {
+        @Index(name = "idx_pending_customer_status", columnList = "customer_id, status"),
+        @Index(name = "idx_pending_status", columnList = "status")
+})
 public class PendingOrder {
 
     @Id

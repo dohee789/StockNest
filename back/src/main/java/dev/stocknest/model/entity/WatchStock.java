@@ -9,7 +9,9 @@ import lombok.*;
 @AllArgsConstructor
 @Builder
 @Entity
-@Table(name = "watch_stock")
+@Table(name = "watch_stock", indexes = {
+        @Index(name = "idx_watch_customer", columnList = "customer_id")
+})
 public class WatchStock {
 
     @Id
