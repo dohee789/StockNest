@@ -1,6 +1,7 @@
 package dev.stocknest.controller;
 
 import dev.stocknest.model.dto.AccountDTO;
+import dev.stocknest.model.dto.ApiResponse;
 import dev.stocknest.model.dto.MyStockDTO;
 import dev.stocknest.model.entity.Account;
 import dev.stocknest.service.AccountService;
@@ -19,17 +20,13 @@ public class AccountController {
     private final MyStockService myStockService;
 
     @PostMapping("/account")
-    public ResponseEntity<?> insertAccount(@RequestBody AccountDTO accountDTO) {
-        try {
-            accountService.insertAccount(accountDTO);
-            return ResponseEntity.ok(accountDTO);
-        } catch (Exception e) {
-            return ResponseEntity.badRequest().body(e.getMessage());
-        }
+    public ResponseEntity<ApiResponse<AccountDTO>> insertAccount(@RequestBody AccountDTO accountDTO) {
+        accountService.insertAccount(accountDTO);
+        return ResponseEntity.ok(ApiResponse.ok("계좌 생성 성공", accountDTO));
     }
 
     @PostMapping("/info/account")
-    public ResponseEntity<?> getAccountInfo(@RequestBody AccountDTO account) {
+    public ResponseEntity<ApiResponse<AccountDTO>> getAccountInfo(@RequestBody AccountDTO account) {
         Account acc = accountService.findByCustomerId(account);
         List<MyStockDTO> mystock = myStockService.findAllMyStockByCustomerId(account.getCustomerId());
 
@@ -38,44 +35,32 @@ public class AccountController {
                 .sum();
 
         if (acc == null || acc.getSeedMoney() == 0) {
-            return ResponseEntity.status(404).body("계좌가 없습니다");
+            return ResponseEntity.status(404).body(ApiResponse.error("계좌가 없습니다"));
         }
-        return ResponseEntity.ok(AccountDTO.builder()
+        return ResponseEntity.ok(ApiResponse.ok(AccountDTO.builder()
                 .id(acc.getId())
                 .name(acc.getName())
                 .deposit(acc.getDeposit())
                 .seedMoney(acc.getSeedMoney())
                 .sumTotalNowPrice(sumTotalNowPrice)
-                .build());
+                .build()));
     }
 
     @PutMapping("/info/account")
-    public ResponseEntity<?> updateAccount(@RequestBody AccountDTO account) {
-        try {
-            accountService.updateAccount(account);
-            return ResponseEntity.ok("성공");
-        } catch (Exception e) {
-            return ResponseEntity.badRequest().body(e.getMessage());
-        }
+    public ResponseEntity<ApiResponse<Void>> updateAccount(@RequestBody AccountDTO account) {
+        accountService.updateAccount(account);
+        return ResponseEntity.ok(ApiResponse.ok("계좌 수정 성공"));
     }
 
     @DeleteMapping("/info/account")
-    public ResponseEntity<?> deleteAccount(@RequestBody AccountDTO account) {
-        try {
-            accountService.deleteAccount(account);
-            return ResponseEntity.ok("성공");
-        } catch (Exception e) {
-            return ResponseEntity.badRequest().body(e.getMessage());
-        }
+    public ResponseEntity<ApiResponse<Void>> deleteAccount(@RequestBody AccountDTO account) {
+        accountService.deleteAccount(account);
+        return ResponseEntity.ok(ApiResponse.ok("계좌 삭제 성공"));
     }
 
     @PostMapping("/account/reset")
-    public ResponseEntity<?> resetAccount(@RequestBody AccountDTO account) {
-        try {
-            accountService.resetAccount(account.getCustomerId());
-            return ResponseEntity.ok("성공");
-        } catch (Exception e) {
-            return ResponseEntity.badRequest().body(e.getMessage());
-        }
+    public ResponseEntity<ApiResponse<Void>> resetAccount(@RequestBody AccountDTO account) {
+        accountService.resetAccount(account.getCustomerId());
+        return ResponseEntity.ok(ApiResponse.ok("계좌 초기화 성공"));
     }
 }

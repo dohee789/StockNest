@@ -1,5 +1,6 @@
 package dev.stocknest.controller;
 
+import dev.stocknest.model.dto.ApiResponse;
 import dev.stocknest.model.dto.MyStockDTO;
 import dev.stocknest.service.MyStockService;
 import lombok.RequiredArgsConstructor;
@@ -16,32 +17,20 @@ public class MyStockController {
     private final MyStockService myStockService;
 
     @PostMapping("/buy-stock")
-    public ResponseEntity<?> buyStock(@RequestBody MyStockDTO myStockDTO) {
-        try {
-            myStockService.buyStock(myStockDTO);
-            return ResponseEntity.ok("success");
-        } catch (Exception e) {
-            return ResponseEntity.badRequest().body(e.getMessage());
-        }
+    public ResponseEntity<ApiResponse<Void>> buyStock(@RequestBody MyStockDTO myStockDTO) {
+        myStockService.buyStock(myStockDTO);
+        return ResponseEntity.ok(ApiResponse.ok("매수 성공"));
     }
 
     @PostMapping("/sell-stock")
-    public ResponseEntity<?> sellStock(@RequestBody MyStockDTO myStockDTO) {
-        try {
-            myStockService.sellStock(myStockDTO);
-            return ResponseEntity.ok("success");
-        } catch (Exception e) {
-            return ResponseEntity.badRequest().body(e.getMessage());
-        }
+    public ResponseEntity<ApiResponse<Void>> sellStock(@RequestBody MyStockDTO myStockDTO) {
+        myStockService.sellStock(myStockDTO);
+        return ResponseEntity.ok(ApiResponse.ok("매도 성공"));
     }
 
     @PostMapping("/my-stock")
-    public ResponseEntity<?> getMyStocks(@RequestBody MyStockDTO myStock) {
-        try {
-            List<MyStockDTO> myStocks = myStockService.findAllMyStockByCustomerId(myStock.getCustomerId());
-            return ResponseEntity.ok(myStocks);
-        } catch (Exception e) {
-            return ResponseEntity.badRequest().body(e.getMessage());
-        }
+    public ResponseEntity<ApiResponse<List<MyStockDTO>>> getMyStocks(@RequestBody MyStockDTO myStock) {
+        List<MyStockDTO> myStocks = myStockService.findAllMyStockByCustomerId(myStock.getCustomerId());
+        return ResponseEntity.ok(ApiResponse.ok(myStocks));
     }
 }
