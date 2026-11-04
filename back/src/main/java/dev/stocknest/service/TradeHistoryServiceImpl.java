@@ -6,6 +6,8 @@ import dev.stocknest.model.entity.TradeHistory;
 import dev.stocknest.repository.MyStockRepository;
 import dev.stocknest.repository.TradeHistoryRepository;
 import lombok.RequiredArgsConstructor;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -63,5 +65,39 @@ public class TradeHistoryServiceImpl implements TradeHistoryService {
                             .build();
                 })
                 .collect(Collectors.toList());
+    }
+
+    @Override
+    @Transactional(readOnly = true)
+    public Page<TradeHistoryDTO> findByCustomerId(String customerId, Pageable pageable) {
+        Map<String, String> nameCache = myStockRepository.findAllByCustomerId(customerId)
+                .stream()
+                .collect(Collectors.toMap(
+                        MyStock::getStockCode,
+                        MyStock::getStockName,
+                        (a, b) -> a
+                ));
+
+        return tradeHistoryRepository.findPageByCustomerId(customerId, pageable)
+                .map(h -> {
+                    String name = h.getStockName();
+                    if (name != null && name.equals(h.getStockCode())) {
+                        String realName = nameCache.get(h.getStockCode());
+                        if (realName != null && !realName.isBlank()) {
+                            name = realName;
+                        }
+                    }
+                    return TradeHistoryDTO.builder()
+                            .id(h.getId())
+                            .tradeType(h.getTradeType())
+                            .stockCode(h.getStockCode())
+                            .stockName(name)
+                            .amount(h.getAmount())
+                            .pricePerStock(h.getPricePerStock())
+                            .totalPrice(h.getTotalPrice())
+                            .tradeTime(h.getTradeTime())
+                            .customerId(h.getCustomer().getId())
+                            .build();
+                });
     }
 }

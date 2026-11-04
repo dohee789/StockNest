@@ -6,6 +6,8 @@ import dev.stocknest.model.entity.Notification;
 import dev.stocknest.repository.NotificationRepository;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -101,15 +103,26 @@ public class NotificationServiceImpl implements NotificationService {
     public List<NotificationDTO> getNotifications(String customerId) {
         return notificationRepository.findAllByCustomerIdOrderByCreatedAtDesc(customerId)
                 .stream()
-                .map(n -> NotificationDTO.builder()
-                        .id(n.getId())
-                        .type(n.getType())
-                        .title(n.getTitle())
-                        .message(n.getMessage())
-                        .read(n.isRead())
-                        .createdAt(n.getCreatedAt())
-                        .build())
+                .map(this::toDto)
                 .collect(Collectors.toList());
+    }
+
+    @Override
+    @Transactional(readOnly = true)
+    public Page<NotificationDTO> getNotifications(String customerId, Pageable pageable) {
+        return notificationRepository.findPageByCustomerId(customerId, pageable)
+                .map(this::toDto);
+    }
+
+    private NotificationDTO toDto(Notification n) {
+        return NotificationDTO.builder()
+                .id(n.getId())
+                .type(n.getType())
+                .title(n.getTitle())
+                .message(n.getMessage())
+                .read(n.isRead())
+                .createdAt(n.getCreatedAt())
+                .build();
     }
 
     @Override

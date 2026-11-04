@@ -1,6 +1,8 @@
 package dev.stocknest.repository;
 
 import dev.stocknest.model.entity.TradeHistory;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Modifying;
 import org.springframework.data.jpa.repository.Query;
@@ -14,6 +16,9 @@ public interface TradeHistoryRepository extends JpaRepository<TradeHistory, Stri
 
     @Query("SELECT t FROM TradeHistory t WHERE t.customer.id = :customerId ORDER BY t.tradeTime DESC")
     List<TradeHistory> findAllByCustomerIdOrderByTradeTimeDesc(@Param("customerId") String customerId);
+
+    @Query("SELECT t FROM TradeHistory t WHERE t.customer.id = :customerId ORDER BY t.tradeTime DESC")
+    Page<TradeHistory> findPageByCustomerId(@Param("customerId") String customerId, Pageable pageable);
 
     @Transactional
     @Modifying

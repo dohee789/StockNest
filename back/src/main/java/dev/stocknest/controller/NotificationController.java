@@ -6,6 +6,8 @@ import dev.stocknest.repository.CustomerRepository;
 import dev.stocknest.service.ChatbotService;
 import dev.stocknest.service.NotificationService;
 import lombok.RequiredArgsConstructor;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.PageRequest;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
@@ -22,8 +24,11 @@ public class NotificationController {
     private final CustomerRepository customerRepository;
 
     @GetMapping("/{customerId}")
-    public ResponseEntity<List<NotificationDTO>> getNotifications(@PathVariable String customerId) {
-        return ResponseEntity.ok(notificationService.getNotifications(customerId));
+    public ResponseEntity<Page<NotificationDTO>> getNotifications(
+            @PathVariable String customerId,
+            @RequestParam(defaultValue = "0") int page,
+            @RequestParam(defaultValue = "20") int size) {
+        return ResponseEntity.ok(notificationService.getNotifications(customerId, PageRequest.of(page, size)));
     }
 
     @GetMapping("/{customerId}/unread-count")
