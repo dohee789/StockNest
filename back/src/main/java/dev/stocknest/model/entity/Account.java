@@ -26,6 +26,9 @@ public class Account {
     @Column(name = "seed_money", nullable = false)
     private long seedMoney;
 
+    @Version
+    private Long version;
+
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "customer_id", nullable = false)
     private Customer customer;
