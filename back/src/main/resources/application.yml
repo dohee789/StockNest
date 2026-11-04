@@ -20,8 +20,10 @@ spring:
 
 server:
   port: 8090
-  # CORS: 프론트엔드 도메인 허용
   frontend-url: ${FRONTEND_URL:http://localhost:3000}
+
+trading:
+  market-hours-exempt-emails: ${MARKET_HOURS_EXEMPT:}
 
 chatbot:
   api-key: ${GEMINI_API_KEY:}

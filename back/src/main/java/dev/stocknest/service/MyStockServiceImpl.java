@@ -8,6 +8,7 @@ import dev.stocknest.model.entity.*;
 import dev.stocknest.model.enums.TradeType;
 import dev.stocknest.repository.*;
 import lombok.RequiredArgsConstructor;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -17,6 +18,7 @@ import java.time.ZoneId;
 import java.time.ZonedDateTime;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
 import java.util.stream.Collectors;
 
 @Service
@@ -30,11 +32,15 @@ public class MyStockServiceImpl implements MyStockService {
     private final TradeHistoryRepository tradeHistoryRepository;
     private final NotificationService notificationService;
 
-    private static final java.util.Set<String> MARKET_HOURS_EXEMPT = java.util.Set.of(
-            "dohee789@naver.com",
-            "doohee3773@naver.com",
-            "dohee@naver.com"
-    );
+    @Value("${trading.market-hours-exempt-emails:}")
+    private String exemptEmailsConfig;
+
+    private Set<String> getExemptEmails() {
+        if (exemptEmailsConfig == null || exemptEmailsConfig.isBlank()) {
+            return Set.of();
+        }
+        return Set.of(exemptEmailsConfig.split(","));
+    }
 
     private boolean isMarketOpen() {
         ZonedDateTime now = ZonedDateTime.now(ZoneId.of("Asia/Seoul"));
@@ -43,7 +49,7 @@ public class MyStockServiceImpl implements MyStockService {
     }
 
     private boolean isMarketHoursRequired(Customer customer) {
-        return !MARKET_HOURS_EXEMPT.contains(customer.getEmail());
+        return !getExemptEmails().contains(customer.getEmail());
     }
 
     @Override
