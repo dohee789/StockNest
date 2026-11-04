@@ -5,6 +5,7 @@ import dev.stocknest.model.dto.MarketIndexDTO;
 import dev.stocknest.service.KisApiClient;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
+import org.springframework.cache.annotation.Cacheable;
 import org.springframework.stereotype.Component;
 
 import java.text.DecimalFormat;
@@ -21,6 +22,7 @@ public class MarketIndexComponent {
 
     private final KisApiClient kisApiClient;
 
+    @Cacheable(value = "marketIndex", key = "'all'")
     public List<MarketIndexDTO> getMarketIndexes() {
         List<MarketIndexDTO> result = new ArrayList<>();
 

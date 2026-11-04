@@ -5,6 +5,7 @@ import dev.stocknest.model.dto.StockDTO;
 import dev.stocknest.service.KisApiClient;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
+import org.springframework.cache.annotation.Cacheable;
 import org.springframework.stereotype.Component;
 
 import java.text.DecimalFormat;
@@ -42,6 +43,7 @@ public class StockDataComponent {
         return result;
     }
 
+    @Cacheable(value = "stockPrice", key = "#stockCode")
     public StockDTO getStockChart(String stockCode, String stockName) {
         try {
             JsonObject output = kisApiClient.getCurrentPrice(stockCode);
