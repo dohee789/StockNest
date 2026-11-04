@@ -1,5 +1,8 @@
 package dev.stocknest.model.entity;
 
+import dev.stocknest.model.enums.ConditionType;
+import dev.stocknest.model.enums.OrderStatus;
+import dev.stocknest.model.enums.OrderType;
 import jakarta.persistence.*;
 import lombok.*;
 
@@ -28,18 +31,13 @@ public class PendingOrder {
     @Column(name = "stock_name", nullable = false)
     private String stockName;
 
-    /**
-     * BUY | SELL
-     */
+    @Enumerated(EnumType.STRING)
     @Column(name = "order_type", nullable = false)
-    private String orderType;
+    private OrderType orderType;
 
-    /**
-     * PRICE_BELOW : 현재가 ≤ targetPrice 일 때 체결 (지정가 매수, 손절 매도)
-     * PRICE_ABOVE : 현재가 ≥ targetPrice 일 때 체결 (익절 매도)
-     */
+    @Enumerated(EnumType.STRING)
     @Column(name = "condition_type", nullable = false)
-    private String conditionType;
+    private ConditionType conditionType;
 
     @Column(name = "target_price", nullable = false)
     private long targetPrice;
@@ -47,11 +45,9 @@ public class PendingOrder {
     @Column(name = "amount", nullable = false)
     private int amount;
 
-    /**
-     * PENDING | EXECUTED | CANCELLED
-     */
+    @Enumerated(EnumType.STRING)
     @Column(name = "status", nullable = false)
-    private String status;
+    private OrderStatus status;
 
     @Column(name = "created_at", nullable = false)
     private LocalDateTime createdAt;

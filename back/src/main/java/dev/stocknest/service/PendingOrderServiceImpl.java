@@ -6,6 +6,9 @@ import dev.stocknest.model.dto.PendingOrderDTO;
 import dev.stocknest.model.dto.StockDTO;
 import dev.stocknest.model.entity.Customer;
 import dev.stocknest.model.entity.PendingOrder;
+import dev.stocknest.model.enums.ConditionType;
+import dev.stocknest.model.enums.OrderStatus;
+import dev.stocknest.model.enums.OrderType;
 import dev.stocknest.repository.CustomerRepository;
 import dev.stocknest.repository.PendingOrderRepository;
 import lombok.RequiredArgsConstructor;
@@ -44,7 +47,7 @@ public class PendingOrderServiceImpl implements PendingOrderService {
                 .conditionType(dto.getConditionType())
                 .targetPrice(dto.getTargetPrice())
                 .amount(dto.getAmount())
-                .status("PENDING")
+                .status(OrderStatus.PENDING)
                 .createdAt(LocalDateTime.now(ZoneId.of("Asia/Seoul")))
                 .customer(customer)
                 .build();
@@ -60,10 +63,10 @@ public class PendingOrderServiceImpl implements PendingOrderService {
         if (!order.getCustomer().getId().equals(customerId)) {
             throw new RuntimeException("권한이 없습니다.");
         }
-        if (!"PENDING".equals(order.getStatus())) {
+        if (order.getStatus() != OrderStatus.PENDING) {
             throw new RuntimeException("취소 가능한 주문이 아닙니다.");
         }
-        order.setStatus("CANCELLED");
+        order.setStatus(OrderStatus.CANCELLED);
         pendingOrderRepository.save(order);
     }
 
@@ -88,10 +91,6 @@ public class PendingOrderServiceImpl implements PendingOrderService {
                 .collect(Collectors.toList());
     }
 
-    /**
-     * 스케줄러 호출용: 모든 PENDING 주문에 대해 조건 체결 여부를 확인하고 실행
-     * @Transactional 없음 → 각 주문 처리는 myStockService (REQUIRED) 가 독립 트랜잭션으로 처리
-     */
     @Override
     public void checkAndExecuteAll() {
         List<PendingOrder> pending = pendingOrderRepository.findAllPendingWithCustomer();
@@ -105,9 +104,9 @@ public class PendingOrderServiceImpl implements PendingOrderService {
                 long currentPrice = Long.parseLong(priceData.getPrice().replace(",", ""));
                 boolean shouldExecute = false;
 
-                if ("PRICE_BELOW".equals(order.getConditionType()) && currentPrice <= order.getTargetPrice()) {
+                if (order.getConditionType() == ConditionType.PRICE_BELOW && currentPrice <= order.getTargetPrice()) {
                     shouldExecute = true;
-                } else if ("PRICE_ABOVE".equals(order.getConditionType()) && currentPrice >= order.getTargetPrice()) {
+                } else if (order.getConditionType() == ConditionType.PRICE_ABOVE && currentPrice >= order.getTargetPrice()) {
                     shouldExecute = true;
                 }
 
@@ -124,7 +123,7 @@ public class PendingOrderServiceImpl implements PendingOrderService {
                         .orderType("LIMIT")
                         .build();
 
-                if ("BUY".equals(order.getOrderType())) {
+                if (order.getOrderType() == OrderType.BUY) {
                     tradeDto.setBuyPrice(currentPrice * amount);
                     myStockService.buyStock(tradeDto);
                 } else {
@@ -132,7 +131,6 @@ public class PendingOrderServiceImpl implements PendingOrderService {
                     myStockService.sellStock(tradeDto);
                 }
 
-                // 체결 처리 (별도 트랜잭션)
                 updateOrderExecuted(order.getId());
                 log.info("지정가 주문 체결: {} {} {}주 @ {}원", order.getOrderType(), order.getStockCode(), amount, currentPrice);
 
@@ -145,7 +143,7 @@ public class PendingOrderServiceImpl implements PendingOrderService {
     @Transactional
     protected void updateOrderExecuted(String orderId) {
         pendingOrderRepository.findById(orderId).ifPresent(o -> {
-            o.setStatus("EXECUTED");
+            o.setStatus(OrderStatus.EXECUTED);
             o.setExecutedAt(LocalDateTime.now(ZoneId.of("Asia/Seoul")));
             pendingOrderRepository.save(o);
         });

@@ -5,6 +5,7 @@ import dev.stocknest.exception.AccountNotFoundException;
 import dev.stocknest.model.dto.MyStockDTO;
 import dev.stocknest.model.dto.StockDTO;
 import dev.stocknest.model.entity.*;
+import dev.stocknest.model.enums.TradeType;
 import dev.stocknest.repository.*;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
@@ -89,7 +90,7 @@ public class MyStockServiceImpl implements MyStockService {
 
         long pricePerStock = dto.getBuyPrice() / dto.getAmount();
         tradeHistoryRepository.save(TradeHistory.builder()
-                .tradeType("BUY")
+                .tradeType(TradeType.BUY)
                 .stockCode(dto.getStockCode())
                 .stockName(stockName)
                 .amount(dto.getAmount())
@@ -145,7 +146,7 @@ public class MyStockServiceImpl implements MyStockService {
         long sellPricePerStock = dto.getSellPrice() / dto.getAmount();
         String soldStockName = myStock.getStockName();
         tradeHistoryRepository.save(TradeHistory.builder()
-                .tradeType("SELL")
+                .tradeType(TradeType.SELL)
                 .stockCode(dto.getStockCode())
                 .stockName(soldStockName)
                 .amount(dto.getAmount())

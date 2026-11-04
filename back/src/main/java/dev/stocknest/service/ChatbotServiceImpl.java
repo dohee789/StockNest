@@ -266,7 +266,7 @@ public class ChatbotServiceImpl implements ChatbotService {
         } else {
             trades.stream().limit(20).forEach(t -> {
                 prompt.append("- ").append(t.getTradeTime().format(DTF)).append(" ");
-                prompt.append(t.getTradeType().equals("BUY") ? "매수" : "매도").append(" ");
+                prompt.append(t.getTradeType().name().equals("BUY") ? "매수" : "매도").append(" ");
                 prompt.append(t.getStockName()).append(" ").append(t.getAmount()).append("주 ");
                 prompt.append("@").append(KRW_FMT.format(t.getPricePerStock())).append("원\n");
             });
@@ -811,7 +811,7 @@ public class ChatbotServiceImpl implements ChatbotService {
             sb.append("\n=== 최근 거래 (최대 5건) ===\n");
             trades.stream().limit(5).forEach(t -> {
                 sb.append("- ").append(t.getTradeTime().format(DTF)).append(" ");
-                sb.append(t.getTradeType().equals("BUY") ? "매수" : "매도").append(" ");
+                sb.append(t.getTradeType().name().equals("BUY") ? "매수" : "매도").append(" ");
                 sb.append(t.getStockName()).append(" ").append(t.getAmount()).append("주 ");
                 sb.append("@").append(KRW_FMT.format(t.getPricePerStock())).append("원\n");
             });

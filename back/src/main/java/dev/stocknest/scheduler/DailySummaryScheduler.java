@@ -2,6 +2,7 @@ package dev.stocknest.scheduler;
 
 import dev.stocknest.model.entity.Customer;
 import dev.stocknest.model.entity.TradeHistory;
+import dev.stocknest.model.enums.TradeType;
 import dev.stocknest.repository.TradeHistoryRepository;
 import dev.stocknest.service.NotificationService;
 import lombok.RequiredArgsConstructor;
@@ -41,10 +42,10 @@ public class DailySummaryScheduler {
 
                 int totalTrades = trades.size();
                 long totalBuyAmount = trades.stream()
-                        .filter(t -> "BUY".equals(t.getTradeType()))
+                        .filter(t -> t.getTradeType() == TradeType.BUY)
                         .mapToLong(TradeHistory::getTotalPrice).sum();
                 long totalSellAmount = trades.stream()
-                        .filter(t -> "SELL".equals(t.getTradeType()))
+                        .filter(t -> t.getTradeType() == TradeType.SELL)
                         .mapToLong(TradeHistory::getTotalPrice).sum();
                 long netPnl = totalSellAmount - totalBuyAmount;
 

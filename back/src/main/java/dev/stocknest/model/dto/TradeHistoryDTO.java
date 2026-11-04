@@ -1,5 +1,6 @@
 package dev.stocknest.model.dto;
 
+import dev.stocknest.model.enums.TradeType;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
 import lombok.Data;
@@ -13,7 +14,7 @@ import java.time.LocalDateTime;
 @AllArgsConstructor
 public class TradeHistoryDTO {
     private String id;
-    private String tradeType;       // BUY or SELL
+    private TradeType tradeType;
     private String stockCode;
     private String stockName;
     private int amount;

@@ -1,5 +1,6 @@
 package dev.stocknest.model.entity;
 
+import dev.stocknest.model.enums.TradeType;
 import jakarta.persistence.*;
 import lombok.*;
 
@@ -22,8 +23,9 @@ public class TradeHistory {
     @Column(name = "trade_id", updatable = false, nullable = false)
     private String id;
 
+    @Enumerated(EnumType.STRING)
     @Column(name = "trade_type", nullable = false)
-    private String tradeType; // BUY or SELL
+    private TradeType tradeType;
 
     @Column(name = "stock_code", nullable = false)
     private String stockCode;
