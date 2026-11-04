@@ -92,6 +92,7 @@ public class PendingOrderServiceImpl implements PendingOrderService {
     }
 
     @Override
+    @Transactional(readOnly = true)
     public void checkAndExecuteAll() {
         List<PendingOrder> pending = pendingOrderRepository.findAllPendingWithCustomer();
         if (pending.isEmpty()) return;
