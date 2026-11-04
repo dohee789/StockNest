@@ -5,6 +5,7 @@ import dev.stocknest.model.entity.Customer;
 import dev.stocknest.service.AccountService;
 import dev.stocknest.service.CustomerService;
 import dev.stocknest.service.WatchStockService;
+import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.core.Authentication;
@@ -19,7 +20,7 @@ public class CustomerController {
     private final WatchStockService watchStockService;
 
     @PostMapping("/login")
-    public ResponseEntity<?> login(@RequestBody CustomerDTO customer) {
+    public ResponseEntity<?> login(@Valid @RequestBody CustomerDTO customer) {
         try {
             return ResponseEntity.ok(customerService.login(customer));
         } catch (Exception e) {
@@ -28,7 +29,7 @@ public class CustomerController {
     }
 
     @PostMapping("/join")
-    public ResponseEntity<?> createCustomer(@RequestBody CustomerDTO customer) {
+    public ResponseEntity<?> createCustomer(@Valid @RequestBody CustomerDTO customer) {
         try {
             return ResponseEntity.ok(customerService.createAndLogin(Customer.builder()
                     .name(customer.getName())

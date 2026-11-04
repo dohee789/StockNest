@@ -3,6 +3,7 @@ package dev.stocknest.controller;
 import dev.stocknest.model.dto.ApiResponse;
 import dev.stocknest.model.dto.MyStockDTO;
 import dev.stocknest.service.MyStockService;
+import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
@@ -17,13 +18,13 @@ public class MyStockController {
     private final MyStockService myStockService;
 
     @PostMapping("/buy-stock")
-    public ResponseEntity<ApiResponse<Void>> buyStock(@RequestBody MyStockDTO myStockDTO) {
+    public ResponseEntity<ApiResponse<Void>> buyStock(@Valid @RequestBody MyStockDTO myStockDTO) {
         myStockService.buyStock(myStockDTO);
         return ResponseEntity.ok(ApiResponse.ok("매수 성공"));
     }
 
     @PostMapping("/sell-stock")
-    public ResponseEntity<ApiResponse<Void>> sellStock(@RequestBody MyStockDTO myStockDTO) {
+    public ResponseEntity<ApiResponse<Void>> sellStock(@Valid @RequestBody MyStockDTO myStockDTO) {
         myStockService.sellStock(myStockDTO);
         return ResponseEntity.ok(ApiResponse.ok("매도 성공"));
     }
