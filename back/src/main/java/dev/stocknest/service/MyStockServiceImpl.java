@@ -59,10 +59,8 @@ public class MyStockServiceImpl implements MyStockService {
             throw new AccountNotFoundException("유효하지 않은 주문입니다. (가격 또는 수량 오류)");
         }
 
-        Account account = accountRepository.findByCustomerId(dto.getCustomerId());
-        if (account == null) {
-            throw new AccountNotFoundException("계좌가 존재하지 않습니다.");
-        }
+        Account account = accountRepository.findByCustomerId(dto.getCustomerId())
+                .orElseThrow(() -> new AccountNotFoundException("계좌가 존재하지 않습니다."));
         if (account.getDeposit() < dto.getBuyPrice()) {
             throw new AccountNotFoundException("잔액이 부족합니다.");
         }
@@ -70,7 +68,7 @@ public class MyStockServiceImpl implements MyStockService {
         String stockName = (dto.getName() != null && !dto.getName().isBlank())
                 ? dto.getName() : dto.getStockCode();
 
-        MyStock myStock = myStockRepository.findByCustomerIdAndStockCode(dto.getCustomerId(), dto.getStockCode());
+        MyStock myStock = myStockRepository.findByCustomerIdAndStockCode(dto.getCustomerId(), dto.getStockCode()).orElse(null);
         if (myStock == null) {
             myStock = MyStock.builder()
                     .amount(dto.getAmount())
@@ -115,15 +113,11 @@ public class MyStockServiceImpl implements MyStockService {
             throw new AccountNotFoundException("거래 시간이 아닙니다. (09:00 ~ 16:00)");
         }
 
-        Account account = accountRepository.findByCustomerId(dto.getCustomerId());
-        if (account == null) {
-            throw new AccountNotFoundException("계좌가 존재하지 않습니다.");
-        }
+        Account account = accountRepository.findByCustomerId(dto.getCustomerId())
+                .orElseThrow(() -> new AccountNotFoundException("계좌가 존재하지 않습니다."));
 
-        MyStock myStock = myStockRepository.findByCustomerIdAndStockCode(dto.getCustomerId(), dto.getStockCode());
-        if (myStock == null) {
-            throw new AccountNotFoundException("해당 종목을 보유하지 않습니다.");
-        }
+        MyStock myStock = myStockRepository.findByCustomerIdAndStockCode(dto.getCustomerId(), dto.getStockCode())
+                .orElseThrow(() -> new AccountNotFoundException("해당 종목을 보유하지 않습니다."));
         if (myStock.getAmount() < dto.getAmount()) {
             throw new AccountNotFoundException("보유 수량이 부족합니다.");
         }

@@ -1,6 +1,7 @@
 package dev.stocknest.repository;
 
 import java.util.List;
+import java.util.Optional;
 
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.transaction.annotation.Transactional;
@@ -10,7 +11,7 @@ import dev.stocknest.model.entity.Customer;
 
 public interface MyStockRepository extends JpaRepository<MyStock, String> {
 
-    MyStock findByCustomerIdAndStockCode(String id, String stockCode);
+    Optional<MyStock> findByCustomerIdAndStockCode(String id, String stockCode);
 
     List<MyStock> findAllByCustomerId(String id);
 

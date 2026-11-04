@@ -56,8 +56,8 @@ public class FuturesServiceImpl implements FuturesService {
             throw new RuntimeException("방향은 LONG 또는 SHORT 이어야 합니다.");
         }
 
-        Account account = accountRepository.findByCustomerId(dto.getCustomerId());
-        if (account == null) throw new RuntimeException("계좌가 없습니다. 계좌를 먼저 개설하세요.");
+        Account account = accountRepository.findByCustomerId(dto.getCustomerId())
+                .orElseThrow(() -> new RuntimeException("계좌가 없습니다. 계좌를 먼저 개설하세요."));
         if (account.getDeposit() < dto.getMarginAmount()) {
             throw new RuntimeException("잔액이 부족합니다. (예수금: " + account.getDeposit() + "원)");
         }
@@ -114,7 +114,8 @@ public class FuturesServiceImpl implements FuturesService {
         pos.setRealizedPnl(pnl);
         positionRepository.save(pos);
 
-        Account account = accountRepository.findByCustomerId(customerId);
+        Account account = accountRepository.findByCustomerId(customerId)
+                .orElseThrow(() -> new RuntimeException("계좌가 존재하지 않습니다."));
         account.setDeposit(account.getDeposit() + returnAmount);
         accountRepository.save(account);
 

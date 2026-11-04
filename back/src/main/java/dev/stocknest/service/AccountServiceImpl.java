@@ -22,7 +22,7 @@ public class AccountServiceImpl implements AccountService {
     @Transactional
     public void insertAccount(AccountDTO dto) {
         Customer customer = customerService.findById(dto.getCustomerId());
-        Account existing = accountRepository.findByCustomerId(dto.getCustomerId());
+        Account existing = accountRepository.findByCustomerId(dto.getCustomerId()).orElse(null);
         if (existing != null && existing.getSeedMoney() == 0) {
             existing.setName(dto.getName());
             existing.setDeposit(dto.getDeposit());
@@ -41,7 +41,7 @@ public class AccountServiceImpl implements AccountService {
 
     @Override
     public Account findByCustomerId(AccountDTO dto) {
-        return accountRepository.findByCustomerId(dto.getCustomerId());
+        return accountRepository.findByCustomerId(dto.getCustomerId()).orElse(null);
     }
 
     @Override
@@ -69,8 +69,8 @@ public class AccountServiceImpl implements AccountService {
     @Override
     @Transactional
     public void resetAccount(String customerId) {
-        Account account = accountRepository.findByCustomerId(customerId);
-        if (account == null) throw new RuntimeException("계좌가 존재하지 않습니다.");
+        Account account = accountRepository.findByCustomerId(customerId)
+                .orElseThrow(() -> new RuntimeException("계좌가 존재하지 않습니다."));
         myStockService.deleteByCustomerId(customerId);
         tradeHistoryRepository.deleteAllByCustomerId(customerId);
         account.setDeposit(account.getSeedMoney());

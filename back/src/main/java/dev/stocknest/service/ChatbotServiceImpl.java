@@ -210,7 +210,7 @@ public class ChatbotServiceImpl implements ChatbotService {
     public String generatePortfolioReport(String customerId) {
         Customer customer = customerRepository.findById(customerId)
                 .orElseThrow(() -> new RuntimeException("고객을 찾을 수 없습니다."));
-        Account account = accountRepository.findByCustomerId(customerId);
+        Account account = accountRepository.findByCustomerId(customerId).orElse(null);
         List<MyStock> stocks = myStockRepository.findAllByCustomerId(customerId);
         List<TradeHistory> trades = tradeHistoryRepository
                 .findAllByCustomerIdOrderByTradeTimeDesc(customerId);
@@ -291,7 +291,7 @@ public class ChatbotServiceImpl implements ChatbotService {
     public String generateMarketInsight(String customerId) {
         Customer customer = customerRepository.findById(customerId)
                 .orElseThrow(() -> new RuntimeException("고객을 찾을 수 없습니다."));
-        Account account = accountRepository.findByCustomerId(customerId);
+        Account account = accountRepository.findByCustomerId(customerId).orElse(null);
         List<MyStock> stocks = myStockRepository.findAllByCustomerId(customerId);
 
         StringBuilder prompt = new StringBuilder();
@@ -338,7 +338,7 @@ public class ChatbotServiceImpl implements ChatbotService {
 
     @Override
     public List<StockRecommendationDTO> generateStockRecommendations(String customerId) {
-        Account account = accountRepository.findByCustomerId(customerId);
+        Account account = accountRepository.findByCustomerId(customerId).orElse(null);
         List<MyStock> stocks = myStockRepository.findAllByCustomerId(customerId);
         List<TradeHistory> trades = tradeHistoryRepository
                 .findAllByCustomerIdOrderByTradeTimeDesc(customerId);
@@ -446,7 +446,7 @@ public class ChatbotServiceImpl implements ChatbotService {
     public String generateMarketBriefing(String customerId) {
         Customer customer = customerRepository.findById(customerId)
                 .orElseThrow(() -> new RuntimeException("고객을 찾을 수 없습니다."));
-        Account account = accountRepository.findByCustomerId(customerId);
+        Account account = accountRepository.findByCustomerId(customerId).orElse(null);
         List<MyStock> stocks = myStockRepository.findAllByCustomerId(customerId);
         List<SiseRankDTO> rising = siseRankComponent.getRising();
         List<SiseRankDTO> falling = siseRankComponent.getFalling();
@@ -784,7 +784,7 @@ public class ChatbotServiceImpl implements ChatbotService {
         sb.append("=== 사용자 정보 ===\n");
         sb.append("이름: ").append(customer.getName()).append("\n");
 
-        Account account = accountRepository.findByCustomerId(customerId);
+        Account account = accountRepository.findByCustomerId(customerId).orElse(null);
         if (account != null) {
             sb.append("\n=== 계좌 정보 ===\n");
             sb.append("예수금: ").append(KRW_FMT.format(account.getDeposit())).append("원\n");
