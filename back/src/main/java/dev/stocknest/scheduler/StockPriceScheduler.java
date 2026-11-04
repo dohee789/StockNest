@@ -8,7 +8,9 @@ import org.springframework.stereotype.Component;
 
 import java.util.ArrayList;
 import java.util.List;
-import java.util.concurrent.CopyOnWriteArraySet;
+import java.util.Map;
+import java.util.concurrent.ConcurrentHashMap;
+import java.util.concurrent.atomic.AtomicInteger;
 
 @Component
 public class StockPriceScheduler {
@@ -16,8 +18,8 @@ public class StockPriceScheduler {
     private final SimpMessagingTemplate messagingTemplate;
     private final StockDataComponent stockDataComponent;
 
-    // 구독된 종목 코드들 (thread-safe)
-    private final CopyOnWriteArraySet<String> subscribedStocks = new CopyOnWriteArraySet<>();
+    // 종목별 구독자 수 (reference counting)
+    private final Map<String, AtomicInteger> subscriptionCounts = new ConcurrentHashMap<>();
 
     public StockPriceScheduler(SimpMessagingTemplate messagingTemplate,
                                 StockDataComponent stockDataComponent) {
@@ -26,20 +28,28 @@ public class StockPriceScheduler {
     }
 
     public void addSubscription(String stockCode) {
-        subscribedStocks.add(stockCode);
+        subscriptionCounts.computeIfAbsent(stockCode, k -> new AtomicInteger(0)).incrementAndGet();
     }
 
     public void removeSubscription(String stockCode) {
-        subscribedStocks.remove(stockCode);
+        AtomicInteger count = subscriptionCounts.get(stockCode);
+        if (count != null && count.decrementAndGet() <= 0) {
+            subscriptionCounts.remove(stockCode);
+        }
+    }
+
+    public int getSubscriberCount(String stockCode) {
+        AtomicInteger count = subscriptionCounts.get(stockCode);
+        return count != null ? count.get() : 0;
     }
 
     // 30초마다 구독된 종목의 시세를 WebSocket으로 브로드캐스트
     @Scheduled(fixedDelay = 30000)
     public void broadcastStockPrices() {
-        if (subscribedStocks.isEmpty()) return;
+        if (subscriptionCounts.isEmpty()) return;
 
         List<StockDTO> prices = new ArrayList<>();
-        for (String code : subscribedStocks) {
+        for (String code : subscriptionCounts.keySet()) {
             try {
                 StockDTO dto = stockDataComponent.getStockChart(code, code);
                 if (dto != null) {
