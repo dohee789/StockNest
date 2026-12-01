@@ -28,6 +28,7 @@ public class FuturesServiceImpl implements FuturesService {
     private final FuturesPositionRepository positionRepository;
     private final CustomerRepository customerRepository;
     private final AccountRepository accountRepository;
+    private final NotificationService notificationService;
     private final FuturesDataComponent futuresDataComponent;
 
     @Override
@@ -181,10 +182,13 @@ public class FuturesServiceImpl implements FuturesService {
                 if (pnl <= -pos.getMarginAmount()) {
                     pos.setStatus("LIQUIDATED");
                     pos.setClosedAt(LocalDateTime.now(ZoneId.of("Asia/Seoul")));
-                    pos.setRealizedPnl(-pos.getMarginAmount()); // 전액 손실
+                    pos.setRealizedPnl(-pos.getMarginAmount());
                     positionRepository.save(pos);
-                    log.warn("선물 강제청산: {} {} 증거금={}원", pos.getDirection(), pos.getFuturesCode(), pos.getMarginAmount());
-                    // 반환금 없음 (deposit 변경 불필요)
+                    log.warn("선물 강제청산: {} {} 증거금={}원, 손실={}원",
+                            pos.getDirection(), pos.getFuturesCode(), pos.getMarginAmount(), -pos.getMarginAmount());
+
+                    notificationService.sendLiquidationNotification(
+                            pos.getCustomer(), pos.getFuturesName(), pos.getMarginAmount());
                 }
             } catch (Exception e) {
                 log.warn("강제청산 체크 실패 [{}]: {}", pos.getId(), e.getMessage());

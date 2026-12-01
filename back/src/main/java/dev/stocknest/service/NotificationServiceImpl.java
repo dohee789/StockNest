@@ -148,4 +148,24 @@ public class NotificationServiceImpl implements NotificationService {
     public void deleteAllByCustomerId(String customerId) {
         notificationRepository.deleteAllByCustomerId(customerId);
     }
+
+    @Override
+    @Transactional
+    public void sendLiquidationNotification(Customer customer, String futuresName, long marginAmount) {
+        String title = "선물 강제청산 - " + futuresName;
+        String message = String.format("증거금 %,d원이 전액 소진되어 강제청산되었습니다.", marginAmount);
+
+        Notification notification = Notification.builder()
+                .customer(customer)
+                .type("LIQUIDATION")
+                .title(title)
+                .message(message)
+                .read(false)
+                .createdAt(LocalDateTime.now(ZoneId.of("Asia/Seoul")))
+                .build();
+        notificationRepository.save(notification);
+
+        final String customerId = customer.getId();
+        new Thread(() -> kakaoMessageService.sendToMe(customerId, title, message)).start();
+    }
 }

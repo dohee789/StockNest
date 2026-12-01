@@ -18,4 +18,5 @@ public interface NotificationService {
     void markAllRead(String customerId);
     void deleteNotification(String notificationId);
     void deleteAllByCustomerId(String customerId);
+    void sendLiquidationNotification(Customer customer, String futuresName, long marginAmount);
 }
