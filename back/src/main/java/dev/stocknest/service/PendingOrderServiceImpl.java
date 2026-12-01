@@ -48,7 +48,6 @@ public class PendingOrderServiceImpl implements PendingOrderService {
                 .targetPrice(dto.getTargetPrice())
                 .amount(dto.getAmount())
                 .status(OrderStatus.PENDING)
-                .createdAt(LocalDateTime.now(ZoneId.of("Asia/Seoul")))
                 .customer(customer)
                 .build();
 

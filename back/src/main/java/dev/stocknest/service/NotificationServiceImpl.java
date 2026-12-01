@@ -11,8 +11,6 @@ import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
-import java.time.LocalDateTime;
-import java.time.ZoneId;
 import java.util.List;
 import java.util.stream.Collectors;
 
@@ -45,7 +43,6 @@ public class NotificationServiceImpl implements NotificationService {
                 .title(title)
                 .message(message)
                 .read(false)
-                .createdAt(LocalDateTime.now(ZoneId.of("Asia/Seoul")))
                 .build();
         notificationRepository.save(notification);
 
@@ -74,7 +71,6 @@ public class NotificationServiceImpl implements NotificationService {
                 .title(title)
                 .message(message)
                 .read(false)
-                .createdAt(LocalDateTime.now(ZoneId.of("Asia/Seoul")))
                 .build();
         notificationRepository.save(notification);
 
@@ -93,7 +89,6 @@ public class NotificationServiceImpl implements NotificationService {
                 .title("AI 마켓 인사이트")
                 .message(insight)
                 .read(false)
-                .createdAt(LocalDateTime.now(ZoneId.of("Asia/Seoul")))
                 .build();
         notificationRepository.save(notification);
     }
@@ -161,7 +156,6 @@ public class NotificationServiceImpl implements NotificationService {
                 .title(title)
                 .message(message)
                 .read(false)
-                .createdAt(LocalDateTime.now(ZoneId.of("Asia/Seoul")))
                 .build();
         notificationRepository.save(notification);
 

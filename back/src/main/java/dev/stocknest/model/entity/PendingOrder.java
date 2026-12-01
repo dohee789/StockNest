@@ -5,6 +5,7 @@ import dev.stocknest.model.enums.OrderStatus;
 import dev.stocknest.model.enums.OrderType;
 import jakarta.persistence.*;
 import lombok.*;
+import lombok.experimental.SuperBuilder;
 
 import java.time.LocalDateTime;
 
@@ -12,13 +13,13 @@ import java.time.LocalDateTime;
 @Setter
 @NoArgsConstructor
 @AllArgsConstructor
-@Builder
+@SuperBuilder
 @Entity
 @Table(name = "pending_order", indexes = {
         @Index(name = "idx_pending_customer_status", columnList = "customer_id, status"),
         @Index(name = "idx_pending_status", columnList = "status")
 })
-public class PendingOrder {
+public class PendingOrder extends BaseEntity {
 
     @Id
     @GeneratedValue(strategy = GenerationType.UUID)
@@ -48,9 +49,6 @@ public class PendingOrder {
     @Enumerated(EnumType.STRING)
     @Column(name = "status", nullable = false)
     private OrderStatus status;
-
-    @Column(name = "created_at", nullable = false)
-    private LocalDateTime createdAt;
 
     @Column(name = "executed_at")
     private LocalDateTime executedAt;

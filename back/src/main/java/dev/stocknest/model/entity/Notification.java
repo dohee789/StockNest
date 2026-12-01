@@ -2,20 +2,19 @@ package dev.stocknest.model.entity;
 
 import jakarta.persistence.*;
 import lombok.*;
-
-import java.time.LocalDateTime;
+import lombok.experimental.SuperBuilder;
 
 @Getter
 @Setter
 @NoArgsConstructor
 @AllArgsConstructor
-@Builder
+@SuperBuilder
 @Entity
 @Table(name = "notification", indexes = {
         @Index(name = "idx_notification_customer_created", columnList = "customer_id, created_at DESC"),
         @Index(name = "idx_notification_customer_read", columnList = "customer_id, is_read")
 })
-public class Notification {
+public class Notification extends BaseEntity {
 
     @Id
     @GeneratedValue(strategy = GenerationType.UUID)
@@ -37,7 +36,4 @@ public class Notification {
 
     @Column(name = "is_read", nullable = false)
     private boolean read;
-
-    @Column(name = "created_at", nullable = false)
-    private LocalDateTime createdAt;
 }

@@ -3,6 +3,7 @@ package dev.stocknest.model.entity;
 import dev.stocknest.model.enums.TradeType;
 import jakarta.persistence.*;
 import lombok.*;
+import lombok.experimental.SuperBuilder;
 
 import java.time.LocalDateTime;
 
@@ -10,13 +11,13 @@ import java.time.LocalDateTime;
 @Setter
 @NoArgsConstructor
 @AllArgsConstructor
-@Builder
+@SuperBuilder
 @Entity
 @Table(name = "trade_history", indexes = {
         @Index(name = "idx_trade_customer_time", columnList = "customer_id, trade_time DESC"),
         @Index(name = "idx_trade_stock_code", columnList = "stock_code")
 })
-public class TradeHistory {
+public class TradeHistory extends BaseEntity {
 
     @Id
     @GeneratedValue(strategy = GenerationType.UUID)

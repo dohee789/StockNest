@@ -2,18 +2,19 @@ package dev.stocknest.model.entity;
 
 import jakarta.persistence.*;
 import lombok.*;
+import lombok.experimental.SuperBuilder;
 
 @Getter
 @Setter
 @NoArgsConstructor
 @AllArgsConstructor
-@Builder
+@SuperBuilder
 @Entity
 @Table(name = "my_stock", indexes = {
         @Index(name = "idx_mystock_customer", columnList = "customer_id"),
         @Index(name = "idx_mystock_customer_stock", columnList = "customer_id, stock_code", unique = true)
 })
-public class MyStock {
+public class MyStock extends BaseEntity {
 
     @Id
     @GeneratedValue(strategy = GenerationType.UUID)

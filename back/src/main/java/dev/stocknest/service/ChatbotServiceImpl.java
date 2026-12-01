@@ -83,7 +83,6 @@ public class ChatbotServiceImpl implements ChatbotService {
 
         ChatMessage assistantMsg = ChatMessage.builder()
                 .role("assistant").content(assistantContent)
-                .createdAt(LocalDateTime.now(ZoneId.of("Asia/Seoul")))
                 .customer(customer).build();
         chatMessageRepository.save(assistantMsg);
 
@@ -114,7 +113,6 @@ public class ChatbotServiceImpl implements ChatbotService {
                 // 전체 응답 DB 저장
                 ChatMessage assistantMsg = ChatMessage.builder()
                         .role("assistant").content(fullResponse.toString())
-                        .createdAt(LocalDateTime.now(ZoneId.of("Asia/Seoul")))
                         .customer(customer).build();
                 chatMessageRepository.save(assistantMsg);
 
@@ -571,7 +569,6 @@ public class ChatbotServiceImpl implements ChatbotService {
     protected void saveUserMessage(Customer customer, String userMessage) {
         ChatMessage userMsg = ChatMessage.builder()
                 .role("user").content(userMessage)
-                .createdAt(LocalDateTime.now(ZoneId.of("Asia/Seoul")))
                 .customer(customer).build();
         chatMessageRepository.save(userMsg);
     }

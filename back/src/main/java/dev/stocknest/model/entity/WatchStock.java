@@ -2,17 +2,18 @@ package dev.stocknest.model.entity;
 
 import jakarta.persistence.*;
 import lombok.*;
+import lombok.experimental.SuperBuilder;
 
 @Getter
 @Setter
 @NoArgsConstructor
 @AllArgsConstructor
-@Builder
+@SuperBuilder
 @Entity
 @Table(name = "watch_stock", indexes = {
         @Index(name = "idx_watch_customer", columnList = "customer_id")
 })
-public class WatchStock {
+public class WatchStock extends BaseEntity {
 
     @Id
     @GeneratedValue(strategy = GenerationType.UUID)
