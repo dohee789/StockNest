@@ -2,6 +2,9 @@ package dev.stocknest.model.entity;
 
 import jakarta.persistence.*;
 import lombok.*;
+import org.hibernate.annotations.SQLRestriction;
+
+import java.time.LocalDateTime;
 
 @Getter
 @Setter
@@ -10,6 +13,7 @@ import lombok.*;
 @Builder
 @Entity
 @Table(name = "customer")
+@SQLRestriction("deleted_at IS NULL")
 public class Customer {
 
     @Id
@@ -25,4 +29,15 @@ public class Customer {
 
     @Column(name = "customer_pw", nullable = false)
     private String password;
+
+    @Column(name = "deleted_at")
+    private LocalDateTime deletedAt;
+
+    public void softDelete() {
+        this.deletedAt = LocalDateTime.now();
+    }
+
+    public boolean isDeleted() {
+        return deletedAt != null;
+    }
 }

@@ -68,9 +68,11 @@ public class CustomerServiceImpl implements CustomerService {
     @Override
     @Transactional
     public void deleteCustomerInfO(CustomerDTO dto) {
+        Customer customer = findById(dto.getId());
         refreshTokenRepository.deleteByCustomerId(dto.getId());
-        customerRepository.deleteById(dto.getId());
         kakaoRepository.deleteById(dto.getId());
+        customer.softDelete();
+        customerRepository.save(customer);
     }
 
     @Override
