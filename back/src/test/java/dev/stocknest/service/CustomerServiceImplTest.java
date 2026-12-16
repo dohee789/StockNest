@@ -11,6 +11,7 @@ import dev.stocknest.repository.CustomerRepository;
 import dev.stocknest.repository.KakaoRepository;
 import dev.stocknest.repository.RefreshTokenRepository;
 import dev.stocknest.security.JwtUtil;
+import io.micrometer.core.instrument.Counter;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
@@ -37,6 +38,7 @@ class CustomerServiceImplTest {
     @Mock private JwtUtil jwtUtil;
     @Mock private JwtConfig jwtConfig;
     @Mock private PasswordEncoder passwordEncoder;
+    @Mock private Counter loginCounter;
 
     @Test
     @DisplayName("로그인 성공 - 올바른 이메일/비밀번호")

@@ -11,6 +11,7 @@ import dev.stocknest.repository.CustomerRepository;
 import dev.stocknest.repository.KakaoRepository;
 import dev.stocknest.repository.RefreshTokenRepository;
 import dev.stocknest.security.JwtUtil;
+import io.micrometer.core.instrument.Counter;
 import lombok.RequiredArgsConstructor;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
@@ -28,6 +29,7 @@ public class CustomerServiceImpl implements CustomerService {
     private final JwtUtil jwtUtil;
     private final JwtConfig jwtConfig;
     private final PasswordEncoder passwordEncoder;
+    private final Counter loginCounter;
 
     @Override
     public TokenResponseDTO login(CustomerDTO dto) {
@@ -38,6 +40,7 @@ public class CustomerServiceImpl implements CustomerService {
             throw new IdNotFoundException("이메일 또는 비밀번호가 틀렸습니다.");
         }
 
+        loginCounter.increment();
         return generateTokenResponse(customer);
     }
 

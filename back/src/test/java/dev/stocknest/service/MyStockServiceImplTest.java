@@ -11,6 +11,7 @@ import dev.stocknest.repository.AccountRepository;
 import dev.stocknest.repository.CustomerRepository;
 import dev.stocknest.repository.MyStockRepository;
 import dev.stocknest.repository.TradeHistoryRepository;
+import io.micrometer.core.instrument.Counter;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
@@ -39,6 +40,7 @@ class MyStockServiceImplTest {
     @Mock private StockDataComponent stockDataComponent;
     @Mock private TradeHistoryRepository tradeHistoryRepository;
     @Mock private NotificationService notificationService;
+    @Mock private Counter tradeCounter;
 
     private Customer customer;
     private Account account;

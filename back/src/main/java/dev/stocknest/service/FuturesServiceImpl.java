@@ -10,6 +10,7 @@ import dev.stocknest.model.entity.FuturesPosition;
 import dev.stocknest.repository.AccountRepository;
 import dev.stocknest.repository.CustomerRepository;
 import dev.stocknest.repository.FuturesPositionRepository;
+import io.micrometer.core.instrument.Counter;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
@@ -30,6 +31,8 @@ public class FuturesServiceImpl implements FuturesService {
     private final AccountRepository accountRepository;
     private final NotificationService notificationService;
     private final FuturesDataComponent futuresDataComponent;
+    private final Counter futuresOpenCounter;
+    private final Counter futuresCloseCounter;
 
     @Override
     public List<FuturesItemDTO> getAvailableFutures() {
@@ -84,6 +87,8 @@ public class FuturesServiceImpl implements FuturesService {
         account.setDeposit(account.getDeposit() - dto.getMarginAmount());
         accountRepository.save(account);
 
+        futuresOpenCounter.increment();
+
         log.info("선물 포지션 오픈: {} {} {}x 증거금{}원 @{}",
                 dto.getDirection(), dto.getFuturesCode(), dto.getLeverage(),
                 dto.getMarginAmount(), priceData.getCurrentPrice());
@@ -119,6 +124,8 @@ public class FuturesServiceImpl implements FuturesService {
                 .orElseThrow(() -> new RuntimeException("계좌가 존재하지 않습니다."));
         account.setDeposit(account.getDeposit() + returnAmount);
         accountRepository.save(account);
+
+        futuresCloseCounter.increment();
 
         log.info("선물 포지션 청산: {} {} PnL={}원", pos.getDirection(), pos.getFuturesCode(), pnl);
     }

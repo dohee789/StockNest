@@ -7,6 +7,7 @@ import dev.stocknest.model.dto.StockDTO;
 import dev.stocknest.model.entity.*;
 import dev.stocknest.model.enums.TradeType;
 import dev.stocknest.repository.*;
+import io.micrometer.core.instrument.Counter;
 import lombok.RequiredArgsConstructor;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
@@ -31,6 +32,7 @@ public class MyStockServiceImpl implements MyStockService {
     private final StockDataComponent stockDataComponent;
     private final TradeHistoryRepository tradeHistoryRepository;
     private final NotificationService notificationService;
+    private final Counter tradeCounter;
 
     @Value("${trading.market-hours-exempt-emails:}")
     private String exemptEmailsConfig;
@@ -104,6 +106,8 @@ public class MyStockServiceImpl implements MyStockService {
                 .customer(customer)
                 .build());
 
+        tradeCounter.increment();
+
         String buyOrderType = (dto.getOrderType() != null) ? dto.getOrderType() : "MARKET";
         notificationService.sendTradeNotification(customer, "BUY", buyOrderType,
                 stockName, dto.getAmount(), pricePerStock, dto.getBuyPrice());
@@ -155,6 +159,8 @@ public class MyStockServiceImpl implements MyStockService {
                 .tradeTime(LocalDateTime.now(ZoneId.of("Asia/Seoul")))
                 .customer(customer)
                 .build());
+
+        tradeCounter.increment();
 
         String sellOrderType = (dto.getOrderType() != null) ? dto.getOrderType() : "MARKET";
         notificationService.sendTradeNotification(customer, "SELL", sellOrderType,
