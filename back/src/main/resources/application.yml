@@ -47,6 +47,24 @@ jwt:
   access-token-expiration: 1800000
   refresh-token-expiration: 604800000
 
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info,metrics
+  endpoint:
+    health:
+      show-details: when-authorized
+  info:
+    env:
+      enabled: true
+
+info:
+  app:
+    name: StockNest
+    version: 1.0.0
+    description: 모의투자 플랫폼
+
 logging:
   level:
     dev.stocknest: INFO
