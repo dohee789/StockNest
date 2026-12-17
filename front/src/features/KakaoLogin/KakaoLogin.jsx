@@ -23,7 +23,7 @@ const KakaoLogin = () => {
                 });
                 if (res.ok) {
                     const data = await res.json();
-                    login(data.id, data.name);
+                    login(data.customerId, data.name, data.accessToken, data.refreshToken);
                     toast.success(`${data.name}님 환영합니다!`);
                     navigate('/');
                 } else {

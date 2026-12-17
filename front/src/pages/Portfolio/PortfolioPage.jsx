@@ -6,7 +6,7 @@ import { IconTrendingUp, IconTrendingDown, IconCreditCardFilled, IconSparkles, I
 import { IconChick, IconChicken } from '../../components/icons/GrowthIcons';
 import Markdown from 'markdown-to-jsx';
 import toast from 'react-hot-toast';
-import { API_BASE_URL } from '../../config/api';
+import { API_BASE_URL, authFetch } from '../../config/api';
 import LoginRequired from '../../components/LoginRequired/LoginRequired';
 import classes from './PortfolioPage.module.css';
 
@@ -144,12 +144,12 @@ const PortfolioPage = () => {
         setLoading(true);
         try {
             const [stocksRes, accRes] = await Promise.all([
-                fetch(`${BASE_URL}/stocks/my-stock`, {
+                authFetch(`${BASE_URL}/stocks/my-stock`, {
                     method: 'POST',
                     headers: { 'Content-Type': 'application/json' },
                     body: JSON.stringify({ customerId: userId }),
                 }),
-                fetch(`${BASE_URL}/info/account`, {
+                authFetch(`${BASE_URL}/info/account`, {
                     method: 'POST',
                     headers: { 'Content-Type': 'application/json' },
                     body: JSON.stringify({ customerId: userId }),
@@ -175,7 +175,7 @@ const PortfolioPage = () => {
         if (!accountName.trim()) { toast.error('계좌 이름을 입력해주세요'); return; }
         setCreating(true);
         try {
-            const res = await fetch(`${BASE_URL}/account`, {
+            const res = await authFetch(`${BASE_URL}/account`, {
                 method: 'POST',
                 headers: { 'Content-Type': 'application/json' },
                 body: JSON.stringify({ name: accountName, deposit: seedMoney, seedMoney, customerId: userId }),
@@ -200,7 +200,7 @@ const PortfolioPage = () => {
         setReportLoading(true);
         setReportContent('');
         try {
-            const res = await fetch(`${BASE_URL}/chatbot/portfolio-report`, {
+            const res = await authFetch(`${BASE_URL}/chatbot/portfolio-report`, {
                 method: 'POST',
                 headers: { 'Content-Type': 'application/json' },
                 body: JSON.stringify({ customerId: userId }),

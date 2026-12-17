@@ -2,7 +2,7 @@ import React, { useEffect, useState, useCallback } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useApp } from '../../context/AppContext';
 import toast from 'react-hot-toast';
-import { API_BASE_URL } from '../../config/api';
+import { API_BASE_URL, authFetch } from '../../config/api';
 import classes from './FuturesPositionsPage.module.css';
 
 const BASE_URL = API_BASE_URL;
@@ -21,7 +21,7 @@ const FuturesPositionsPage = () => {
     const fetchPositions = useCallback(async () => {
         if (!userId) return;
         try {
-            const res = await fetch(`${BASE_URL}/futures/positions/${userId}`);
+            const res = await authFetch(`${BASE_URL}/futures/positions/${userId}`);
             if (res.ok) setPositions(await res.json());
         } catch { /* ignore */ } finally {
             setLoading(false);
@@ -39,7 +39,7 @@ const FuturesPositionsPage = () => {
         if (!window.confirm(`${pos.futuresName} 포지션을 청산하시겠습니까?`)) return;
         setClosing(pos.id);
         try {
-            const res = await fetch(`${BASE_URL}/futures/close`, {
+            const res = await authFetch(`${BASE_URL}/futures/close`, {
                 method: 'POST',
                 headers: { 'Content-Type': 'application/json' },
                 body: JSON.stringify({ positionId: pos.id, customerId: userId }),

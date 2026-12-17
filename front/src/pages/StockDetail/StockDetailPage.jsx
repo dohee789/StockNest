@@ -11,7 +11,7 @@ import TrendingFlatRoundedIcon from '@mui/icons-material/TrendingFlatRounded';
 import AutoAwesomeRoundedIcon from '@mui/icons-material/AutoAwesomeRounded';
 import Markdown from 'markdown-to-jsx';
 import CandleChart from './CandleChart';
-import { API_BASE_URL } from '../../config/api';
+import { API_BASE_URL, authFetch } from '../../config/api';
 import classes from './StockDetailPage.module.css';
 
 const BASE_URL = API_BASE_URL;
@@ -50,7 +50,7 @@ const StockDetailPage = () => {
     const fetchDetail = useCallback(async () => {
         setLoading(true);
         try {
-            const res = await fetch(`${BASE_URL}/stock-detail/${code}?timeframe=day`);
+            const res = await authFetch(`${BASE_URL}/stock-detail/${code}?timeframe=day`);
             if (res.ok) {
                 const data = await res.json();
                 setDetail(data);
@@ -68,7 +68,7 @@ const StockDetailPage = () => {
         if (candleCache[tf]) { setTimeframe(tf); return; }
         setCandleLoading(true);
         try {
-            const res = await fetch(`${BASE_URL}/stock-detail/${code}?timeframe=${tf}`);
+            const res = await authFetch(`${BASE_URL}/stock-detail/${code}?timeframe=${tf}`);
             if (res.ok) {
                 const data = await res.json();
                 setCandleCache(prev => ({ ...prev, [tf]: data.candles || [] }));
@@ -83,12 +83,12 @@ const StockDetailPage = () => {
         if (!isLoggedIn) return;
         try {
             const [accRes, stocksRes] = await Promise.all([
-                fetch(`${BASE_URL}/info/account`, {
+                authFetch(`${BASE_URL}/info/account`, {
                     method: 'POST',
                     headers: { 'Content-Type': 'application/json' },
                     body: JSON.stringify({ customerId: userId }),
                 }),
-                fetch(`${BASE_URL}/stocks/my-stock`, {
+                authFetch(`${BASE_URL}/stocks/my-stock`, {
                     method: 'POST',
                     headers: { 'Content-Type': 'application/json' },
                     body: JSON.stringify({ customerId: userId }),
@@ -128,7 +128,7 @@ const StockDetailPage = () => {
     const handleToggleWatch = async () => {
         if (!isLoggedIn) { toast.error('로그인이 필요합니다'); return; }
         if (inWatchlist) {
-            await fetch(`${BASE_URL}/stocks/watch`, {
+            await authFetch(`${BASE_URL}/stocks/watch`, {
                 method: 'DELETE',
                 headers: { 'Content-Type': 'application/json' },
                 body: JSON.stringify({ code }),
@@ -136,7 +136,7 @@ const StockDetailPage = () => {
             setInWatchlist(false);
             toast.success('관심종목 해제');
         } else {
-            const res = await fetch(`${BASE_URL}/stocks/watch`, {
+            const res = await authFetch(`${BASE_URL}/stocks/watch`, {
                 method: 'POST',
                 headers: { 'Content-Type': 'application/json' },
                 body: JSON.stringify({ code, name: detail?.name, customerId: userId }),
@@ -165,7 +165,7 @@ const StockDetailPage = () => {
         setOrderLoading(true);
         try {
             if (orderTab === 'BUY') {
-                const res = await fetch(`${BASE_URL}/stocks/buy-stock`, {
+                const res = await authFetch(`${BASE_URL}/stocks/buy-stock`, {
                     method: 'POST',
                     headers: { 'Content-Type': 'application/json' },
                     body: JSON.stringify({
@@ -186,7 +186,7 @@ const StockDetailPage = () => {
                     catch { toast.error(errText || '매수에 실패했습니다'); }
                 }
             } else {
-                const res = await fetch(`${BASE_URL}/stocks/sell-stock`, {
+                const res = await authFetch(`${BASE_URL}/stocks/sell-stock`, {
                     method: 'POST',
                     headers: { 'Content-Type': 'application/json' },
                     body: JSON.stringify({
@@ -217,7 +217,7 @@ const StockDetailPage = () => {
         setAiLoading(true);
         setAiAnalysis('');
         try {
-            const res = await fetch(`${BASE_URL}/chatbot/stock-analysis`, {
+            const res = await authFetch(`${BASE_URL}/chatbot/stock-analysis`, {
                 method: 'POST',
                 headers: { 'Content-Type': 'application/json' },
                 body: JSON.stringify({ customerId: userId || '', stockCode: code }),

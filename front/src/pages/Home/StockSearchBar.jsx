@@ -4,7 +4,7 @@ import toast from 'react-hot-toast';
 import SearchRoundedIcon from '@mui/icons-material/SearchRounded';
 import AddRoundedIcon from '@mui/icons-material/AddRounded';
 import { useApp } from '../../context/AppContext';
-import { API_BASE_URL } from '../../config/api';
+import { API_BASE_URL, authFetch } from '../../config/api';
 import classes from './StockSearchBar.module.css';
 
 const BASE_URL = API_BASE_URL;
@@ -31,7 +31,7 @@ const StockSearchBar = ({ onStockAdded }) => {
         }
         setSearching(true);
         try {
-            const res = await fetch(`${BASE_URL}/stocks`, {
+            const res = await authFetch(`${BASE_URL}/stocks`, {
                 method: 'POST',
                 headers: { 'Content-Type': 'application/json' },
                 body: JSON.stringify({ name: val }),
@@ -53,7 +53,7 @@ const StockSearchBar = ({ onStockAdded }) => {
             return;
         }
         try {
-            const res = await fetch(`${BASE_URL}/stocks/watch`, {
+            const res = await authFetch(`${BASE_URL}/stocks/watch`, {
                 method: 'POST',
                 headers: { 'Content-Type': 'application/json' },
                 body: JSON.stringify({ code: stock.code, name: stock.name, customerId: userId }),

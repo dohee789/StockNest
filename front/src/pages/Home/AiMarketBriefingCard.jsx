@@ -2,7 +2,7 @@ import React, { useState, useEffect, useCallback } from 'react';
 import { useApp } from '../../context/AppContext';
 import { IconNews, IconRefresh, IconChevronDown, IconChevronUp } from '@tabler/icons-react';
 import Markdown from 'markdown-to-jsx';
-import { API_BASE_URL } from '../../config/api';
+import { API_BASE_URL, authFetch } from '../../config/api';
 import classes from './AiMarketBriefingCard.module.css';
 
 const CACHE_KEY = 'ai_briefing_cache';
@@ -38,7 +38,7 @@ const AiMarketBriefingCard = () => {
         setLoading(true);
         setError(null);
         try {
-            const res = await fetch(`${API_BASE_URL}/chatbot/market-briefing`, {
+            const res = await authFetch(`${API_BASE_URL}/chatbot/market-briefing`, {
                 method: 'POST',
                 headers: { 'Content-Type': 'application/json' },
                 body: JSON.stringify({ customerId: userId }),

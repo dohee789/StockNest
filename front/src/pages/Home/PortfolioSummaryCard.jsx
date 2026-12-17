@@ -3,7 +3,7 @@ import { useNavigate } from 'react-router-dom';
 import { useApp } from '../../context/AppContext';
 import { IconChevronRight, IconEgg, IconEggCracked } from '@tabler/icons-react';
 import { IconChick, IconChicken } from '../../components/icons/GrowthIcons';
-import { API_BASE_URL } from '../../config/api';
+import { API_BASE_URL, authFetch } from '../../config/api';
 import classes from './PortfolioSummaryCard.module.css';
 
 const BASE_URL = API_BASE_URL;
@@ -17,12 +17,12 @@ const PortfolioSummaryCard = () => {
         if (!userId) return;
         try {
             const [stocksRes, accountRes] = await Promise.all([
-                fetch(`${BASE_URL}/stocks/my-stock`, {
+                authFetch(`${BASE_URL}/stocks/my-stock`, {
                     method: 'POST',
                     headers: { 'Content-Type': 'application/json' },
                     body: JSON.stringify({ customerId: userId }),
                 }),
-                fetch(`${BASE_URL}/info/account`, {
+                authFetch(`${BASE_URL}/info/account`, {
                     method: 'POST',
                     headers: { 'Content-Type': 'application/json' },
                     body: JSON.stringify({ customerId: userId }),

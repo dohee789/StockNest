@@ -3,7 +3,7 @@ import { useNavigate } from 'react-router-dom';
 import { useApp } from '../../context/AppContext';
 import CallMadeRoundedIcon from '@mui/icons-material/CallMadeRounded';
 import CallReceivedRoundedIcon from '@mui/icons-material/CallReceivedRounded';
-import { API_BASE_URL } from '../../config/api';
+import { API_BASE_URL, authFetch } from '../../config/api';
 import LoginRequired from '../../components/LoginRequired/LoginRequired';
 import classes from './TradeHistoryPage.module.css';
 
@@ -28,7 +28,7 @@ const TradeHistoryPage = () => {
         if (!userId) return;
         setLoading(true);
         try {
-            const res = await fetch(BASE_URL, {
+            const res = await authFetch(BASE_URL, {
                 method: 'POST',
                 headers: { 'Content-Type': 'application/json' },
                 body: JSON.stringify({ customerId: userId }),

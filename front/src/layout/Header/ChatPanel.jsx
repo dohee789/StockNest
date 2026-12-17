@@ -5,7 +5,7 @@ import DeleteOutlineRoundedIcon from '@mui/icons-material/DeleteOutlineRounded';
 import CloseRoundedIcon from '@mui/icons-material/CloseRounded';
 import SendRoundedIcon from '@mui/icons-material/SendRounded';
 import Markdown from 'markdown-to-jsx';
-import { API_BASE_URL } from '../../config/api';
+import { API_BASE_URL, authFetch } from '../../config/api';
 import classes from './ChatPanel.module.css';
 
 const BASE_URL = API_BASE_URL;
@@ -36,7 +36,7 @@ const ChatPanel = ({ onClose }) => {
         if (!userId || historyLoaded) return;
         const loadHistory = async () => {
             try {
-                const res = await fetch(`${BASE_URL}/chatbot/history/${userId}`);
+                const res = await authFetch(`${BASE_URL}/chatbot/history/${userId}`);
                 if (res.ok) {
                     const data = await res.json();
                     setMessages(data);
@@ -68,16 +68,17 @@ const ChatPanel = ({ onClose }) => {
 
         try {
             const url = `${BASE_URL}/chatbot/stream?customerId=${encodeURIComponent(userId)}&message=${encodeURIComponent(msg)}`;
-            const res = await fetch(url);
+            const res = await authFetch(url);
 
             if (!res.ok) throw new Error('Stream failed');
 
             const reader = res.body.getReader();
             const decoder = new TextDecoder();
             let accumulated = '';
+            let buffer = '';
 
             const processLine = (line) => {
-                if (line.startsWith('event:done')) {
+                if (line.startsWith('event:done') || line.startsWith('event: done')) {
                     setMessages(prev => [...prev, {
                         role: 'assistant',
                         content: accumulated,
@@ -87,7 +88,7 @@ const ChatPanel = ({ onClose }) => {
                     setLoading(false);
                     return 'done';
                 }
-                if (line.startsWith('event:error')) {
+                if (line.startsWith('event:error') || line.startsWith('event: error')) {
                     setMessages(prev => [...prev, {
                         role: 'assistant',
                         content: '오류가 발생했습니다. 다시 시도해주세요.',
@@ -110,8 +111,9 @@ const ChatPanel = ({ onClose }) => {
                 const { done, value } = await reader.read();
                 if (done) break;
 
-                const chunk = decoder.decode(value, { stream: true });
-                const lines = chunk.split('\n');
+                buffer += decoder.decode(value, { stream: true });
+                const lines = buffer.split('\n');
+                buffer = lines.pop() || '';
 
                 let shouldReturn = false;
                 for (const line of lines) {
@@ -119,6 +121,8 @@ const ChatPanel = ({ onClose }) => {
                 }
                 if (shouldReturn) return;
             }
+
+            if (buffer) processLine(buffer);
 
             // 스트림이 끝났는데 done 이벤트가 없었을 경우
             if (accumulated) {
@@ -143,7 +147,7 @@ const ChatPanel = ({ onClose }) => {
 
     const handleClear = async () => {
         try {
-            await fetch(`${BASE_URL}/chatbot/history/${userId}`, { method: 'DELETE' });
+            await authFetch(`${BASE_URL}/chatbot/history/${userId}`, { method: 'DELETE' });
             setMessages([]);
         } catch { /* ignore */ }
     };

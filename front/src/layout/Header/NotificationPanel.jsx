@@ -1,7 +1,7 @@
 import React, { useState } from 'react';
 import { IconSparkles, IconX, IconTrash } from '@tabler/icons-react';
 import Markdown from 'markdown-to-jsx';
-import { API_BASE_URL } from '../../config/api';
+import { API_BASE_URL, authFetch } from '../../config/api';
 import classes from './NotificationPanel.module.css';
 
 const BASE_URL = API_BASE_URL;
@@ -38,7 +38,7 @@ const NotificationPanel = ({ notifications, onMarkAllRead, onDelete, onDeleteAll
         if (!userId || insightLoading) return;
         setInsightLoading(true);
         try {
-            const res = await fetch(`${BASE_URL}/notifications/${userId}/ai-insight`, { method: 'POST' });
+            const res = await authFetch(`${BASE_URL}/notifications/${userId}/ai-insight`, { method: 'POST' });
             if (res.ok && onRefresh) onRefresh();
         } catch { /* ignore */ }
         finally { setInsightLoading(false); }

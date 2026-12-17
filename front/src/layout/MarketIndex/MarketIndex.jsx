@@ -1,7 +1,7 @@
 import React, { useEffect, useState } from 'react';
 import TrendingUpIcon from '@mui/icons-material/TrendingUp';
 import TrendingDownIcon from '@mui/icons-material/TrendingDown';
-import { API_BASE_URL } from '../../config/api';
+import { API_BASE_URL, authFetch } from '../../config/api';
 import classes from './MarketIndex.module.css';
 
 const BASE_URL = API_BASE_URL + '/market-index';
@@ -12,7 +12,7 @@ const MarketIndex = () => {
     useEffect(() => {
         const fetchIndexes = async () => {
             try {
-                const res = await fetch(BASE_URL);
+                const res = await authFetch(BASE_URL);
                 if (res.ok) {
                     const data = await res.json();
                     setIndexes(data);

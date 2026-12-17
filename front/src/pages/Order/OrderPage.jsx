@@ -3,7 +3,7 @@ import { useNavigate } from 'react-router-dom';
 import toast from 'react-hot-toast';
 import PendingActionsRoundedIcon from '@mui/icons-material/PendingActionsRounded';
 import { useApp } from '../../context/AppContext';
-import { API_BASE_URL } from '../../config/api';
+import { API_BASE_URL, authFetch } from '../../config/api';
 import LoginRequired from '../../components/LoginRequired/LoginRequired';
 import classes from './OrderPage.module.css';
 
@@ -38,17 +38,17 @@ const OrderPage = () => {
         if (!userId) return;
         try {
             const [watchRes, stockRes, accRes] = await Promise.all([
-                fetch(`${BASE_URL}/stock-data`, {
+                authFetch(`${BASE_URL}/stock-data`, {
                     method: 'POST',
                     headers: { 'Content-Type': 'application/json' },
                     body: JSON.stringify({ id: userId }),
                 }),
-                fetch(`${BASE_URL}/stocks/my-stock`, {
+                authFetch(`${BASE_URL}/stocks/my-stock`, {
                     method: 'POST',
                     headers: { 'Content-Type': 'application/json' },
                     body: JSON.stringify({ customerId: userId }),
                 }),
-                fetch(`${BASE_URL}/info/account`, {
+                authFetch(`${BASE_URL}/info/account`, {
                     method: 'POST',
                     headers: { 'Content-Type': 'application/json' },
                     body: JSON.stringify({ customerId: userId }),
@@ -112,7 +112,7 @@ const OrderPage = () => {
             : { amount: parseInt(amount), customerId: userId, stockCode: selectedStock.code, sellPrice: totalPrice };
 
         try {
-            const res = await fetch(url, {
+            const res = await authFetch(url, {
                 method: 'POST',
                 headers: { 'Content-Type': 'application/json' },
                 body: JSON.stringify(body),
@@ -141,7 +141,7 @@ const OrderPage = () => {
 
         setLoading(true);
         try {
-            const res = await fetch(`${BASE_URL}/pending-order`, {
+            const res = await authFetch(`${BASE_URL}/pending-order`, {
                 method: 'POST',
                 headers: { 'Content-Type': 'application/json' },
                 body: JSON.stringify({

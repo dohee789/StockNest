@@ -2,7 +2,7 @@ import React, { useEffect, useState, useCallback } from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
 import { useApp } from '../../context/AppContext';
 import toast from 'react-hot-toast';
-import { API_BASE_URL } from '../../config/api';
+import { API_BASE_URL, authFetch } from '../../config/api';
 import classes from './FuturesDetailPage.module.css';
 
 const BASE_URL = API_BASE_URL;
@@ -23,7 +23,7 @@ const FuturesDetailPage = () => {
 
     const fetchDetail = useCallback(async () => {
         try {
-            const res = await fetch(`${BASE_URL}/futures/${code}`);
+            const res = await authFetch(`${BASE_URL}/futures/${code}`);
             if (res.ok) setItem(await res.json());
         } catch { /* ignore */ }
     }, [code]);
@@ -31,7 +31,7 @@ const FuturesDetailPage = () => {
     const fetchAccount = useCallback(async () => {
         if (!userId) return;
         try {
-            const res = await fetch(`${BASE_URL}/info/account`, {
+            const res = await authFetch(`${BASE_URL}/info/account`, {
                 method: 'POST',
                 headers: { 'Content-Type': 'application/json' },
                 body: JSON.stringify({ customerId: userId }),
@@ -69,7 +69,7 @@ const FuturesDetailPage = () => {
 
         setLoading(true);
         try {
-            const res = await fetch(`${BASE_URL}/futures/open`, {
+            const res = await authFetch(`${BASE_URL}/futures/open`, {
                 method: 'POST',
                 headers: { 'Content-Type': 'application/json' },
                 body: JSON.stringify({

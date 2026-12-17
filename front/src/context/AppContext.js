@@ -1,8 +1,9 @@
 import React, { createContext, useContext, useState, useCallback, useEffect } from 'react';
+import { API_BASE_URL, authFetch } from '../config/api';
 
 const AppContext = createContext(null);
 
-const BASE_URL = process.env.REACT_APP_API_URL || 'http://localhost:8090';
+const BASE_URL = API_BASE_URL;
 
 export const AppProvider = ({ children }) => {
     const [userId, setUserId] = useState(sessionStorage.getItem('USER') || '');
@@ -15,8 +16,8 @@ export const AppProvider = ({ children }) => {
         if (!id) return;
         try {
             const [notiRes, countRes] = await Promise.all([
-                fetch(`${BASE_URL}/notifications/${id}`),
-                fetch(`${BASE_URL}/notifications/${id}/unread-count`),
+                authFetch(`${BASE_URL}/notifications/${id}`),
+                authFetch(`${BASE_URL}/notifications/${id}/unread-count`),
             ]);
             if (notiRes.ok) setNotifications(await notiRes.json());
             if (countRes.ok) {
@@ -40,7 +41,7 @@ export const AppProvider = ({ children }) => {
     const markAllRead = useCallback(async () => {
         if (!userId) return;
         try {
-            await fetch(`${BASE_URL}/notifications/${userId}/mark-read`, { method: 'POST' });
+            await authFetch(`${BASE_URL}/notifications/${userId}/mark-read`, { method: 'POST' });
             setUnreadCount(0);
             setNotifications(prev => prev.map(n => ({ ...n, read: true })));
         } catch { /* ignore */ }
@@ -49,7 +50,7 @@ export const AppProvider = ({ children }) => {
     const deleteNotification = useCallback(async (notificationId) => {
         if (!userId) return;
         try {
-            await fetch(`${BASE_URL}/notifications/${userId}/${notificationId}`, { method: 'DELETE' });
+            await authFetch(`${BASE_URL}/notifications/${userId}/${notificationId}`, { method: 'DELETE' });
             setNotifications(prev => {
                 const target = prev.find(n => n.id === notificationId);
                 if (target && !target.read) setUnreadCount(c => Math.max(0, c - 1));
@@ -61,15 +62,17 @@ export const AppProvider = ({ children }) => {
     const deleteAllNotifications = useCallback(async () => {
         if (!userId) return;
         try {
-            await fetch(`${BASE_URL}/notifications/${userId}`, { method: 'DELETE' });
+            await authFetch(`${BASE_URL}/notifications/${userId}`, { method: 'DELETE' });
             setNotifications([]);
             setUnreadCount(0);
         } catch { /* ignore */ }
     }, [userId]);
 
-    const login = useCallback((id, name) => {
+    const login = useCallback((id, name, accessToken, refreshToken) => {
         sessionStorage.setItem('USER', id);
         sessionStorage.setItem('USER_NAME', name);
+        if (accessToken) sessionStorage.setItem('ACCESS_TOKEN', accessToken);
+        if (refreshToken) sessionStorage.setItem('REFRESH_TOKEN', refreshToken);
         setUserId(id);
         setUserName(name);
     }, []);
@@ -77,6 +80,8 @@ export const AppProvider = ({ children }) => {
     const logout = useCallback(() => {
         sessionStorage.removeItem('USER');
         sessionStorage.removeItem('USER_NAME');
+        sessionStorage.removeItem('ACCESS_TOKEN');
+        sessionStorage.removeItem('REFRESH_TOKEN');
         setUserId('');
         setUserName('');
         setNotifications([]);

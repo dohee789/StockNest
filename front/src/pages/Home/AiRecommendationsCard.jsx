@@ -2,7 +2,7 @@ import React, { useState, useEffect, useCallback } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useApp } from '../../context/AppContext';
 import { IconSparkles, IconRefresh, IconChevronRight } from '@tabler/icons-react';
-import { API_BASE_URL } from '../../config/api';
+import { API_BASE_URL, authFetch } from '../../config/api';
 import classes from './AiRecommendationsCard.module.css';
 
 const CONFIDENCE_MAP = {
@@ -23,7 +23,7 @@ const AiRecommendationsCard = () => {
         setLoading(true);
         setError(null);
         try {
-            const res = await fetch(`${API_BASE_URL}/chatbot/stock-recommendations`, {
+            const res = await authFetch(`${API_BASE_URL}/chatbot/stock-recommendations`, {
                 method: 'POST',
                 headers: { 'Content-Type': 'application/json' },
                 body: JSON.stringify({ customerId: userId }),

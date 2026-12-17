@@ -1,6 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { API_BASE_URL } from '../../config/api';
+import { API_BASE_URL, authFetch } from '../../config/api';
 import classes from './FuturesPage.module.css';
 
 const BASE_URL = API_BASE_URL;
@@ -15,7 +15,7 @@ const FuturesPage = () => {
 
     const fetchFutures = async () => {
         try {
-            const res = await fetch(`${BASE_URL}/futures`);
+            const res = await authFetch(`${BASE_URL}/futures`);
             if (res.ok) setFutures(await res.json());
         } catch { /* ignore */ } finally {
             setLoading(false);

@@ -9,7 +9,7 @@ import LoginPrompt from './LoginPrompt';
 import StockSearchBar from './StockSearchBar';
 import AiMarketBriefingCard from './AiMarketBriefingCard';
 import AiRecommendationsCard from './AiRecommendationsCard';
-import { API_BASE_URL } from '../../config/api';
+import { API_BASE_URL, authFetch } from '../../config/api';
 import classes from './HomePage.module.css';
 
 const BASE_URL = API_BASE_URL;
@@ -31,7 +31,7 @@ const HomePage = () => {
         if (!userId) return;
         setLoading(true);
         try {
-            const res = await fetch(`${BASE_URL}/stock-data`, {
+            const res = await authFetch(`${BASE_URL}/stock-data`, {
                 method: 'POST',
                 headers: { 'Content-Type': 'application/json' },
                 body: JSON.stringify({ id: userId }),
@@ -50,7 +50,7 @@ const HomePage = () => {
     const fetchRising = useCallback(async () => {
         if (risingLoaded) return;
         try {
-            const res = await fetch(`${BASE_URL}/sise/rising`);
+            const res = await authFetch(`${BASE_URL}/sise/rising`);
             if (res.ok) {
                 setRising((await res.json() || []).slice(0, 20));
             }
@@ -61,7 +61,7 @@ const HomePage = () => {
     const fetchFalling = useCallback(async () => {
         if (fallingLoaded) return;
         try {
-            const res = await fetch(`${BASE_URL}/sise/falling`);
+            const res = await authFetch(`${BASE_URL}/sise/falling`);
             if (res.ok) {
                 setFalling((await res.json() || []).slice(0, 20));
             }

@@ -3,7 +3,7 @@ import { useNavigate } from 'react-router-dom';
 import { IconSearch, IconStar, IconChevronRight, IconFlame, IconTrendingUp, IconTrendingDown, IconChartBar } from '@tabler/icons-react';
 import toast from 'react-hot-toast';
 import { useApp } from '../../context/AppContext';
-import { API_BASE_URL } from '../../config/api';
+import { API_BASE_URL, authFetch } from '../../config/api';
 import classes from './StocksPage.module.css';
 
 const BASE_URL = API_BASE_URL;
@@ -59,7 +59,7 @@ const StocksPage = () => {
         }[activeTab];
         if (!url) return;
         setRankLoading(true);
-        fetch(url)
+        authFetch(url)
             .then(r => r.ok ? r.json() : [])
             .then(data => setRankData(prev => ({ ...prev, [activeTab]: data })))
             .catch(() => {})
@@ -70,7 +70,7 @@ const StocksPage = () => {
         if (!q.trim()) { setResults([]); return; }
         setSearching(true);
         try {
-            const res = await fetch(`${BASE_URL}/stocks`, {
+            const res = await authFetch(`${BASE_URL}/stocks`, {
                 method: 'POST',
                 headers: { 'Content-Type': 'application/json' },
                 body: JSON.stringify({ name: q }),
@@ -94,7 +94,7 @@ const StocksPage = () => {
         e.stopPropagation();
         if (!isLoggedIn) { toast.error('로그인이 필요합니다'); return; }
         try {
-            const res = await fetch(`${BASE_URL}/stocks/watch`, {
+            const res = await authFetch(`${BASE_URL}/stocks/watch`, {
                 method: 'POST',
                 headers: { 'Content-Type': 'application/json' },
                 body: JSON.stringify({ code: stock.code, name: stock.name, customerId: userId }),

@@ -5,7 +5,7 @@ import toast from 'react-hot-toast';
 import ArrowBackRoundedIcon from '@mui/icons-material/ArrowBackRounded';
 import PendingActionsRoundedIcon from '@mui/icons-material/PendingActionsRounded';
 import CloseRoundedIcon from '@mui/icons-material/CloseRounded';
-import { API_BASE_URL } from '../../config/api';
+import { API_BASE_URL, authFetch } from '../../config/api';
 import classes from './PendingOrdersPage.module.css';
 
 const BASE_URL = API_BASE_URL;
@@ -35,7 +35,7 @@ const PendingOrdersPage = () => {
         if (!userId) return;
         setLoading(true);
         try {
-            const res = await fetch(`${BASE_URL}/pending-order/list`, {
+            const res = await authFetch(`${BASE_URL}/pending-order/list`, {
                 method: 'POST',
                 headers: { 'Content-Type': 'application/json' },
                 body: JSON.stringify({ customerId: userId }),
@@ -56,7 +56,7 @@ const PendingOrdersPage = () => {
     const handleCancel = async (orderId) => {
         if (!window.confirm('대기 주문을 취소하시겠습니까?')) return;
         try {
-            const res = await fetch(`${BASE_URL}/pending-order/cancel`, {
+            const res = await authFetch(`${BASE_URL}/pending-order/cancel`, {
                 method: 'POST',
                 headers: { 'Content-Type': 'application/json' },
                 body: JSON.stringify({ orderId, customerId: userId }),

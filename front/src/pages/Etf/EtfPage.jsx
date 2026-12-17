@@ -1,6 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { API_BASE_URL } from '../../config/api';
+import { API_BASE_URL, authFetch } from '../../config/api';
 import classes from './EtfPage.module.css';
 
 const BASE_URL = API_BASE_URL;
@@ -24,7 +24,7 @@ const EtfPage = () => {
 
     const fetchEtfs = async () => {
         try {
-            const res = await fetch(`${BASE_URL}/etf`);
+            const res = await authFetch(`${BASE_URL}/etf`);
             if (res.ok) setEtfs(await res.json());
         } catch { /* ignore */ } finally {
             setLoading(false);

@@ -6,7 +6,7 @@ import TrendingUpRoundedIcon from '@mui/icons-material/TrendingUpRounded';
 import TrendingDownRoundedIcon from '@mui/icons-material/TrendingDownRounded';
 import TrendingFlatRoundedIcon from '@mui/icons-material/TrendingFlatRounded';
 import ChevronRightRoundedIcon from '@mui/icons-material/ChevronRightRounded';
-import { API_BASE_URL } from '../../config/api';
+import { API_BASE_URL, authFetch } from '../../config/api';
 import classes from './WatchlistCard.module.css';
 
 const BASE_URL = `${API_BASE_URL}/stocks/watch`;
@@ -20,7 +20,7 @@ const WatchlistCard = ({ stock, onRemove }) => {
     const handleRemove = async (e) => {
         e.stopPropagation();
         try {
-            await fetch(BASE_URL, {
+            await authFetch(BASE_URL, {
                 method: 'DELETE',
                 headers: { 'Content-Type': 'application/json' },
                 body: JSON.stringify({ code: stock.code }),

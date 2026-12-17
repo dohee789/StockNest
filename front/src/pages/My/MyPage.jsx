@@ -4,7 +4,7 @@ import { useApp } from '../../context/AppContext';
 import toast from 'react-hot-toast';
 import { IconBuildingBank, IconLogout, IconTrash, IconCreditCardFilled, IconRefresh, IconEgg, IconEggCracked } from '@tabler/icons-react';
 import { IconChick, IconChicken } from '../../components/icons/GrowthIcons';
-import { API_BASE_URL } from '../../config/api';
+import { API_BASE_URL, authFetch } from '../../config/api';
 import classes from './MyPage.module.css';
 
 const BASE_URL = API_BASE_URL;
@@ -24,17 +24,17 @@ const MyPage = () => {
         if (!userId) return;
         try {
             const [custRes, accRes, stockRes] = await Promise.all([
-                fetch(`${BASE_URL}/info/customer`, {
+                authFetch(`${BASE_URL}/info/customer`, {
                     method: 'POST',
                     headers: { 'Content-Type': 'application/json' },
                     body: JSON.stringify({ id: userId }),
                 }),
-                fetch(`${BASE_URL}/info/account`, {
+                authFetch(`${BASE_URL}/info/account`, {
                     method: 'POST',
                     headers: { 'Content-Type': 'application/json' },
                     body: JSON.stringify({ customerId: userId }),
                 }),
-                fetch(`${BASE_URL}/stocks/my-stock`, {
+                authFetch(`${BASE_URL}/stocks/my-stock`, {
                     method: 'POST',
                     headers: { 'Content-Type': 'application/json' },
                     body: JSON.stringify({ customerId: userId }),
@@ -64,7 +64,7 @@ const MyPage = () => {
         setLoading(true);
         try {
             const seed = parseInt(seedMoney.replace(/,/g, '')) || 10000000;
-            const res = await fetch(`${BASE_URL}/account`, {
+            const res = await authFetch(`${BASE_URL}/account`, {
                 method: 'POST',
                 headers: { 'Content-Type': 'application/json' },
                 body: JSON.stringify({ name: newAccountName, deposit: seed, seedMoney: seed, customerId: userId }),
@@ -87,7 +87,7 @@ const MyPage = () => {
     const handleResetAccount = async () => {
         if (!window.confirm('계좌를 초기화하시겠습니까?\n보유 종목과 거래내역이 모두 삭제되고 예수금이 시드머니로 초기화됩니다.')) return;
         try {
-            const res = await fetch(`${BASE_URL}/account/reset`, {
+            const res = await authFetch(`${BASE_URL}/account/reset`, {
                 method: 'POST',
                 headers: { 'Content-Type': 'application/json' },
                 body: JSON.stringify({ customerId: userId }),
@@ -106,7 +106,7 @@ const MyPage = () => {
     const handleDeleteAccount = async () => {
         if (!window.confirm('계좌를 삭제하시겠습니까? 모든 보유 종목도 삭제됩니다.')) return;
         try {
-            const res = await fetch(`${BASE_URL}/info/account`, {
+            const res = await authFetch(`${BASE_URL}/info/account`, {
                 method: 'DELETE',
                 headers: { 'Content-Type': 'application/json' },
                 body: JSON.stringify({ id: account.id, customerId: userId }),

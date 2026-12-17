@@ -98,6 +98,17 @@ public class ChatbotServiceImpl implements ChatbotService {
     public SseEmitter chatStream(String customerId, String userMessage) {
         SseEmitter emitter = new SseEmitter(120_000L); // 2분 타임아웃
 
+        if (apiKey == null || apiKey.isBlank()) {
+            streamExecutor.execute(() -> {
+                try {
+                    emitter.send(SseEmitter.event().name("token").data("AI 서비스가 설정되지 않았습니다."));
+                    emitter.send(SseEmitter.event().name("done").data(""));
+                    emitter.complete();
+                } catch (IOException ignored) {}
+            });
+            return emitter;
+        }
+
         streamExecutor.execute(() -> {
             try {
                 Customer customer = customerRepository.findById(customerId)

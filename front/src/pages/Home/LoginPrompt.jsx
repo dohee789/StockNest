@@ -30,7 +30,7 @@ const LoginPrompt = () => {
             });
             if (res.ok) {
                 const data = await res.json();
-                login(data.id, data.name);
+                login(data.customerId, data.name, data.accessToken, data.refreshToken);
                 toast.success(`${data.name}님 환영합니다!`);
             } else {
                 toast.error('이메일 또는 비밀번호가 틀렸습니다');
