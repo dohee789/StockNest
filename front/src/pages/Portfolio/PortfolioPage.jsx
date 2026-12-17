@@ -7,6 +7,7 @@ import { IconChick, IconChicken } from '../../components/icons/GrowthIcons';
 import Markdown from 'markdown-to-jsx';
 import toast from 'react-hot-toast';
 import { API_BASE_URL } from '../../config/api';
+import LoginRequired from '../../components/LoginRequired/LoginRequired';
 import classes from './PortfolioPage.module.css';
 
 const BASE_URL = API_BASE_URL;
@@ -244,7 +245,7 @@ const PortfolioPage = () => {
             : null,
     ].filter(Boolean);
 
-    if (!isLoggedIn) return <div className={classes.notLogin}>로그인이 필요합니다</div>;
+    if (!isLoggedIn) return <LoginRequired message="내 포트폴리오를 보려면 로그인이 필요해요" />;
 
     // 계좌 없을 때: 계좌 생성 화면
     if (!loading && !account) {

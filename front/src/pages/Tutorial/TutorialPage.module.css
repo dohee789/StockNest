@@ -4,6 +4,13 @@
     margin: 0 auto;
 }
 
+@media (min-width: 768px) {
+    .page {
+        max-width: 720px;
+        padding: 32px 24px 48px;
+    }
+}
+
 /* ── Progress ── */
 .progressBar {
     display: flex;
@@ -292,4 +299,82 @@
 
 .startBtn:active {
     transform: scale(0.97);
+}
+
+/* ── 데스크탑 ── */
+@media (min-width: 768px) {
+    .card {
+        padding: 48px 40px 36px;
+    }
+
+    .cardIcon {
+        width: 96px;
+        height: 96px;
+    }
+
+    .cardTitle {
+        font-size: 28px;
+    }
+
+    .cardSubtitle {
+        font-size: 15px;
+    }
+
+    .analogy {
+        font-size: 19px;
+        padding: 18px 24px;
+    }
+
+    .explain {
+        font-size: 15px;
+    }
+
+    .tip {
+        font-size: 14px;
+        padding: 16px 20px;
+    }
+
+    .keyword {
+        padding: 14px 20px;
+    }
+
+    .keywordLabel {
+        font-size: 14px;
+    }
+
+    .keywordDesc {
+        font-size: 14px;
+    }
+
+    .colorUp, .colorDown {
+        font-size: 14px;
+        padding: 14px 20px;
+    }
+
+    .stepsItem {
+        font-size: 15px;
+        padding: 16px 0;
+    }
+
+    .nextStepCard {
+        padding: 18px 24px;
+    }
+
+    .nextStepLabel {
+        font-size: 15px;
+    }
+
+    .nextStepDesc {
+        font-size: 13px;
+    }
+
+    .navBtn {
+        padding: 14px 28px;
+        font-size: 15px;
+    }
+
+    .startBtn {
+        padding: 16px 32px;
+        font-size: 17px;
+    }
 }

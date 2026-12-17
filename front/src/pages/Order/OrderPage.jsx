@@ -4,6 +4,7 @@ import toast from 'react-hot-toast';
 import PendingActionsRoundedIcon from '@mui/icons-material/PendingActionsRounded';
 import { useApp } from '../../context/AppContext';
 import { API_BASE_URL } from '../../config/api';
+import LoginRequired from '../../components/LoginRequired/LoginRequired';
 import classes from './OrderPage.module.css';
 
 const BASE_URL = API_BASE_URL;
@@ -169,7 +170,7 @@ const OrderPage = () => {
     };
 
     if (!isLoggedIn) {
-        return <div className={classes.notLogin}>로그인이 필요합니다</div>;
+        return <LoginRequired message="주문을 하려면 로그인이 필요해요" />;
     }
 
     const conditionOptions = CONDITION_OPTIONS[tab];

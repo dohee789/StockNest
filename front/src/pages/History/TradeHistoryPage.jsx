@@ -4,6 +4,7 @@ import { useApp } from '../../context/AppContext';
 import CallMadeRoundedIcon from '@mui/icons-material/CallMadeRounded';
 import CallReceivedRoundedIcon from '@mui/icons-material/CallReceivedRounded';
 import { API_BASE_URL } from '../../config/api';
+import LoginRequired from '../../components/LoginRequired/LoginRequired';
 import classes from './TradeHistoryPage.module.css';
 
 const BASE_URL = `${API_BASE_URL}/trade-history`;
@@ -73,7 +74,7 @@ const TradeHistoryPage = () => {
         return `${d.getMonth() + 1}/${d.getDate()} ${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}`;
     };
 
-    if (!isLoggedIn) return <div className={classes.notLogin}>로그인이 필요합니다</div>;
+    if (!isLoggedIn) return <LoginRequired message="거래 내역을 보려면 로그인이 필요해요" />;
 
     return (
         <div className={classes.page}>
