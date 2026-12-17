@@ -10,11 +10,14 @@ import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
 
 import java.io.BufferedReader;
+import java.io.InputStream;
 import java.io.InputStreamReader;
 import java.io.OutputStream;
 import java.net.HttpURLConnection;
 import java.net.URL;
 import java.nio.charset.StandardCharsets;
+import java.time.LocalDate;
+import java.time.format.DateTimeFormatter;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.stream.Collectors;
@@ -43,20 +46,41 @@ public class KrxStockListService {
     }
 
     private List<StockDTO> fetchFromKrx() throws Exception {
+        // 1차: 최신 파라미터로 시도
+        List<StockDTO> result = tryKrxEndpoint();
+        if (!result.isEmpty()) return result;
+
+        // 2차: trdDd 파라미터 추가하여 재시도
+        log.info("KRX 1차 시도 실패, trdDd 파라미터 추가하여 재시도");
+        return tryKrxEndpointWithDate();
+    }
+
+    private List<StockDTO> tryKrxEndpoint() throws Exception {
+        String body = "bld=dbms/MDC/STAT/standard/MDCSTAT01901&locale=ko_KR&mktId=ALL&share=1&money=1&csvxls_isNo=false";
+        return callKrxApi(body);
+    }
+
+    private List<StockDTO> tryKrxEndpointWithDate() throws Exception {
+        String trdDd = LocalDate.now().format(DateTimeFormatter.ofPattern("yyyyMMdd"));
+        String body = "bld=dbms/MDC/STAT/standard/MDCSTAT01901&locale=ko_KR&mktId=ALL&trdDd=" + trdDd + "&share=1&money=1&csvxls_isNo=false";
+        return callKrxApi(body);
+    }
+
+    private List<StockDTO> callKrxApi(String body) throws Exception {
         URL url = new URL("https://data.krx.co.kr/comm/bldAttendant/getJsonData.cmd");
         HttpURLConnection conn = (HttpURLConnection) url.openConnection();
         conn.setRequestMethod("POST");
         conn.setDoOutput(true);
         conn.setRequestProperty("Content-Type", "application/x-www-form-urlencoded; charset=UTF-8");
         conn.setRequestProperty("User-Agent",
-                "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36");
+                "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36");
         conn.setRequestProperty("Referer",
                 "https://data.krx.co.kr/contents/MDC/MDI/mdiLoader/index.cmd?menuId=MDC0201020101");
         conn.setRequestProperty("Accept", "application/json, text/plain, */*");
+        conn.setRequestProperty("Origin", "https://data.krx.co.kr");
         conn.setConnectTimeout(15000);
         conn.setReadTimeout(30000);
 
-        String body = "bld=dbms/MDC/STAT/standard/MDCSTAT01901&locale=ko_KR&mktId=ALL&share=1&money=1&csvxls_isNo=false";
         try (OutputStream os = conn.getOutputStream()) {
             os.write(body.getBytes(StandardCharsets.UTF_8));
         }
@@ -64,7 +88,16 @@ public class KrxStockListService {
         int status = conn.getResponseCode();
         log.info("KRX API status: {}", status);
 
-        if (status != 200) return List.of();
+        if (status != 200) {
+            // 에러 응답 본문 로깅
+            try (InputStream errorStream = conn.getErrorStream()) {
+                if (errorStream != null) {
+                    String errorBody = new String(errorStream.readAllBytes(), StandardCharsets.UTF_8);
+                    log.warn("KRX API error response: {}", errorBody.length() > 500 ? errorBody.substring(0, 500) : errorBody);
+                }
+            } catch (Exception ignored) {}
+            return List.of();
+        }
 
         BufferedReader reader = new BufferedReader(
                 new InputStreamReader(conn.getInputStream(), StandardCharsets.UTF_8));
@@ -78,7 +111,10 @@ public class KrxStockListService {
                 responseBody.length() > 300 ? responseBody.substring(0, 300) : responseBody);
 
         JsonObject root = JsonParser.parseString(responseBody).getAsJsonObject();
-        if (!root.has("OutBlock_1")) return List.of();
+        if (!root.has("OutBlock_1")) {
+            log.warn("KRX response has no 'OutBlock_1'. Keys: {}", root.keySet());
+            return List.of();
+        }
 
         JsonArray items = root.getAsJsonArray("OutBlock_1");
         List<StockDTO> result = new ArrayList<>();
