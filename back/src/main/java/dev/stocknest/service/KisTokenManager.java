@@ -41,7 +41,7 @@ public class KisTokenManager {
         return accessToken;
     }
 
-    @Scheduled(fixedRate = 6 * 3600 * 1000) // every 6 hours
+    @Scheduled(fixedRate = 12 * 3600 * 1000) // every 12 hours
     public void scheduledRefresh() {
         if (kisConfig.getAppKey() != null && !kisConfig.getAppKey().isBlank()) {
             refreshToken();
